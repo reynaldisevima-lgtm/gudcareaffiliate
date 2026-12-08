@@ -1,27 +1,29 @@
-/* Tampilan mengikuti gaya Modernize (AdminMart): Plus Jakarta Sans, primary #5D87FF, kartu ber-shadow. */
 :root {
-  --ink: #2a3547;
-  --muted: #5a6a85;
-  --line: #e5eaef;
-  --field: #dfe5ef;
-  --bg: #ffffff;
+  --ink: #18181b;
+  --muted: #71717a;
+  --muted-on-canvas: #6e6e76;
+  --line: #e7e2dc;
+  --field: #e2dcd5;
+  --bg: #f7f5f2;
   --panel: #ffffff;
-  --primary: #5d87ff;
-  --primary-hover: #4570ea;
-  --primary-light: #ecf2ff;
-  --primary-ring: #cedbff;
+  --chrome: #fbf9f7;
+  --surface-muted: #faf8f6;
+  --primary: #be123c;
+  --primary-hover: #9f1239;
+  --primary-light: #fff1f2;
+  --primary-ring: rgb(190 18 60 / .1);
   --primary-ink: #ffffff;
-  --primary-text: #4e71d6;
-  --primary-chart: #5d87ff;
-  --success: #0b8a74;
-  --success-light: #e6fffa;
-  --danger: #e0533a;
-  --danger-light: #fdede8;
+  --primary-text: #9f1239;
+  --primary-chart: #be123c;
+  --success: #176748;
+  --success-light: #e8f5ee;
+  --danger: #a63727;
+  --danger-light: #fff1eb;
   --accent: var(--primary);
   --gudcare-pink: #fd9aae; /* warna logo Gudcare */
   --radius: 7px;
   --radius-lg: 12px;
-  --shadow: rgba(145, 158, 171, 0.3) 0 0 2px 0, rgba(145, 158, 171, 0.12) 0 12px 24px -4px;
+  --shadow: 0 1px 2px rgba(24, 24, 27, .03);
   --font: var(--font-jakarta), system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
 }
 * { box-sizing: border-box; }
@@ -132,7 +134,7 @@ input[type=text], input[type=email], input[type=password], input[type=url], inpu
   font: inherit; background: #fff; color: var(--ink); transition: border-color .15s, box-shadow .15s;
 }
 input[type=text]:hover, input[type=email]:hover, input[type=password]:hover, textarea:hover, select:hover { border-color: #b9c3d3; }
-input[type=file] { font: inherit; color: var(--muted); }
+input[type=file] { font: inherit; color: var(--muted); max-width: 100%; }
 input[type=file]::file-selector-button {
   font: inherit; font-weight: 600; margin-right: 12px; padding: 6px 14px; cursor: pointer;
   border: 1px solid var(--primary); border-radius: var(--radius); background: var(--primary-light); color: var(--primary-text);
@@ -191,7 +193,7 @@ td a { font-weight: 600; }
 /* ---------- halaman publik (tema per brand: lib/brandStyle.js) ---------- */
 .pub {
   --brand: var(--primary); --brand-ink: #fff;
-  --pub-bg: #f2f6fa; --pub-card: #fff; --pub-ink: var(--ink); --pub-muted: var(--muted); --pub-line: var(--field);
+  --pub-bg: var(--bg); --pub-card: #fff; --pub-ink: var(--ink); --pub-muted: var(--muted); --pub-line: var(--field);
   --pub-radius: 16px; --pub-ctl: 10px;
   min-height: 100vh; background: var(--pub-bg); color: var(--pub-ink);
   font-family: var(--pub-font, var(--font));
@@ -259,7 +261,7 @@ td a { font-weight: 600; }
 .choice label.on { border-color: var(--primary); background: var(--primary-light); color: var(--primary-text); }
 .choice label:has(input:focus-visible) { outline: 2px solid var(--primary); outline-offset: 2px; }
 .choice input { width: 14px; height: 14px; }
-@media (max-width: 900px) { .brand-edit { grid-template-columns: 1fr; } .brand-preview { position: static; } }
+@media (max-width: 900px) { .brand-edit { grid-template-columns: minmax(0, 1fr); } .brand-preview { position: static; } }
 
 /* ---------- tab form & filter rentang ---------- */
 .tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--line); margin: -8px 0 24px; overflow-x: auto; }

@@ -12,6 +12,8 @@ import KolCollaborations from '@/components/KolCollaborations';
 import RevealSensitive from '@/components/RevealSensitive';
 import ConfirmButton from '@/components/ConfirmButton';
 import { StatusTag } from '@/components/ShipmentsBoard';
+import DetailTabs from '@/components/DetailTabs';
+import { FormWorkspace, SurfaceCard } from '@/components/WorkspaceUI';
 
 export const dynamic = 'force-dynamic';
 
@@ -41,18 +43,16 @@ export default async function KolDetailPage({ params }) {
 
   return (
     <>
-      <PageHeader title={k.name} subtitle={`KOL · ${k.brand_name}`}>
+      <PageHeader title={k.name} metadata={k.brand_name} subtitle={`${fmtNum(collaborations.length)} campaign · ${fmtNum(shipments.length)} pengiriman`}>
         <Link className="btn" href="/dashboard/kol">Semua KOL</Link>
         <form action={deleteKol}>
           <input type="hidden" name="id" value={k.id} />
           <ConfirmButton className="danger" message={`Hapus data KOL ${k.name}? Admin masih bisa memulihkannya dari Log aktivitas.`}>Hapus KOL</ConfirmButton>
         </form>
       </PageHeader>
-
-      <KolCollaborations kolId={k.id} collaborations={collaborations} />
-
-      <div className="split">
-        <section className="panel">
+      <DetailTabs items={[{ href: '#ringkasan', label: 'Ringkasan' }, { href: '#kerja-sama', label: 'Riwayat kerja sama' }, { href: '#pengiriman', label: 'Pengiriman' }, { href: '#catatan', label: 'Catatan' }]} />
+      <FormWorkspace sidebar={<>
+        <section className="panel detail-anchor" id="ringkasan">
           <h2>Kontak & alamat</h2>
           <dl className="answers-dl">
             <div><dt>No. HP / WhatsApp</dt><dd>{k.phone || '-'}</dd></div>
@@ -71,11 +71,11 @@ export default async function KolDetailPage({ params }) {
           <h2>Pajak & rekening</h2>
           <p style={{ margin: '0 0 8px' }}>{k.bank_name ? `${k.bank_name} · a.n. ${k.bank_holder}` : <span className="muted">Rekening belum diisi.</span>}</p>
           <RevealSensitive kolId={k.id} masked={{ npwp: mask(raw.npwp), bank_account: mask(raw.bank_account) }} />
-          {k.notes && <><h3 className="sub">Catatan</h3><p style={{ whiteSpace: 'pre-wrap', margin: 0 }}>{k.notes}</p></>}
         </section>
-      </div>
+      </>}>
+      <KolCollaborations kolId={k.id} collaborations={collaborations} />
 
-      <section className="panel">
+      <section className="panel detail-anchor" id="pengiriman">
         <div className="row between" style={{ marginBottom: 12 }}>
           <h2 style={{ margin: 0 }}>Pengiriman ke KOL ini</h2>
         </div>
@@ -111,10 +111,12 @@ export default async function KolDetailPage({ params }) {
         )}
       </section>
 
-      <section className="panel" id="ubah-data-kol">
+      <SurfaceCard className="detail-anchor" id="catatan"><h2>Catatan profil</h2><p style={{ whiteSpace: 'pre-wrap', margin: 0 }}>{k.notes || 'Belum ada catatan profil.'}</p></SurfaceCard>
+      <section className="panel detail-anchor" id="ubah-data-kol">
         <h2>Ubah data KOL</h2>
         <KolForm kol={formKol} hasNpwp={!!raw.npwp} hasAccount={!!raw.bank_account} contactOptional={!shippingReady} />
       </section>
+      </FormWorkspace>
     </>
   );
 }

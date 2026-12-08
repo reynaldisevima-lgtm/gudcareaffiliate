@@ -4,6 +4,7 @@ import { db } from '@/lib/db';
 import { requireUser } from '@/lib/auth';
 import { fmtNum } from '@/lib/format';
 import PageHeader from '@/components/PageHeader';
+import { DataTableToolbar, SearchField, SurfaceCard } from '@/components/WorkspaceUI';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Brand & akun' };
@@ -29,13 +30,14 @@ export default async function BrandsPage({ searchParams }) {
         <Link className="btn primary" href="/dashboard/brands/baru">Tambah brand</Link>
       </PageHeader>
 
-      <form method="get" className="row" style={{ marginBottom: 16 }} role="search">
-        <input type="search" name="q" defaultValue={q} placeholder="Cari nama brand" aria-label="Cari brand" style={{ maxWidth: 320 }} />
+      <SurfaceCard className="table-card">
+      <DataTableToolbar>
+        <SearchField label="Cari brand" placeholder="Cari nama brand" defaultValue={q} />
         <button>Cari</button>
         {q && <Link href="/dashboard/brands">Hapus pencarian</Link>}
-      </form>
+      </DataTableToolbar>
 
-      <div className="panel scroll" style={{ padding: 0 }}>
+      <div className="scroll" tabIndex={0} role="region" aria-label="Daftar brand">
         {brands.length === 0 ? (
           <p className="muted" style={{ padding: 20, margin: 0 }}>
             {q ? `Tidak ada brand yang cocok dengan "${q}".` : 'Belum ada brand. Klik Tambah brand untuk memulai.'}
@@ -49,7 +51,7 @@ export default async function BrandsPage({ searchParams }) {
                 <th className="num">Jawaban</th>
                 <th className="num">Akun</th>
                 <th>Dibuat (UTC)</th>
-                <th></th>
+                <th className="table-actions">Tindakan</th>
               </tr>
             </thead>
             <tbody>
@@ -69,13 +71,14 @@ export default async function BrandsPage({ searchParams }) {
                   <td className="num">{fmtNum(b.responses)}</td>
                   <td className="num">{fmtNum(b.accounts)}</td>
                   <td className="muted" style={{ whiteSpace: 'nowrap' }}>{b.created_at.slice(0, 10)}</td>
-                  <td><Link className="btn small" href={`/dashboard/brands/${b.id}`}>Detail</Link></td>
+                  <td className="table-actions"><Link className="btn small" href={`/dashboard/brands/${b.id}`}>Detail</Link></td>
                 </tr>
               ))}
             </tbody>
           </table>
         )}
       </div>
+      </SurfaceCard>
     </>
   );
 }

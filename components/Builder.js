@@ -2,6 +2,7 @@
 import { useState, useTransition } from 'react';
 import { saveForm } from '@/app/actions';
 import { TYPES, HAS_OPTIONS, newId } from '@/lib/questions';
+import { FormFooter, FormWorkspace, StatusBadge, SurfaceCard } from '@/components/WorkspaceUI';
 
 export default function Builder({ formId, initial, publicPath }) {
   const [title, setTitle] = useState(initial.title);
@@ -26,12 +27,13 @@ export default function Builder({ formId, initial, publicPath }) {
   const add = () =>
     setQuestions((qs) => [...qs, { id: newId(), type: 'short', label: '', required: false, options: [] }]);
 
-  function save() {
+  function save(nextActive = active) {
     setMsg(null);
     start(async () => {
       const res = await saveForm(formId, {
-        title, description, thank_you: thankYou, is_active: active, questions,
+        title, description, thank_you: thankYou, is_active: nextActive, questions,
       });
+      if (!res?.error) setActive(nextActive);
       setMsg(res?.error ? { error: res.error } : { ok: 'Tersimpan.' });
     });
   }
@@ -46,7 +48,7 @@ export default function Builder({ formId, initial, publicPath }) {
   }
 
   return (
-    <div>
+    <FormWorkspace sidebar={<SurfaceCard><h2>Pratinjau form</h2><div className="preview-sheet stack"><StatusBadge tone={active ? 'green' : 'neutral'}>{active ? 'Menerima jawaban' : 'Ditutup'}</StatusBadge><h3>{title || 'Judul form'}</h3>{description && <p>{description}</p>}<ol>{questions.map((q, i) => <li key={q.id}><strong>{q.label || `Pertanyaan ${i + 1}`}</strong><span className="muted"> {TYPES.find((type) => type.value === q.type)?.label}{q.required && ' · Wajib'}</span></li>)}</ol></div></SurfaceCard>}>
       <div className="panel stack">
         <div>
           <label htmlFor="title">Judul form</label>
@@ -71,7 +73,7 @@ export default function Builder({ formId, initial, publicPath }) {
         </div>
       </div>
 
-      <h2>Pertanyaan</h2>
+      <SurfaceCard><h2>Pertanyaan</h2>
       {questions.map((q, i) => (
         <div className="q-card" key={q.id}>
           <div className="row">
@@ -119,14 +121,16 @@ export default function Builder({ formId, initial, publicPath }) {
         </div>
       ))}
 
-      <div className="row" style={{ marginTop: 16 }}>
-        <button type="button" onClick={add}>Tambah pertanyaan</button>
-        <button type="button" className="primary" onClick={save} disabled={pending}>
+      <button type="button" onClick={add} style={{ marginTop: 16 }}>Tambah pertanyaan</button>
+      <FormFooter cancelHref="/dashboard/forms">
+        <button type="button" onClick={() => save(false)} disabled={pending} title="Simpan dan tutup penerimaan jawaban">Simpan sebagai draf</button>
+        <button type="button" className="primary" onClick={() => save()} disabled={pending}>
           {pending ? 'Menyimpan...' : 'Simpan form'}
         </button>
         {msg?.ok && <span className="ok" role="status">{msg.ok}</span>}
         {msg?.error && <span className="error" role="alert">{msg.error}</span>}
-      </div>
-    </div>
+      </FormFooter>
+      </SurfaceCard>
+    </FormWorkspace>
   );
 }

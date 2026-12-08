@@ -3,6 +3,7 @@ import { useActionState, useState } from 'react';
 import { saveKol } from '@/app/actions';
 import { PROVINCES } from '@/lib/address';
 import { PLATFORMS, BANKS } from '@/lib/kol';
+import { FormFooter } from '@/components/WorkspaceUI';
 
 const emptySocial = () => ({ platform: 'Instagram', username: '', followers: '' });
 
@@ -91,11 +92,11 @@ export default function KolForm({ kol, brands, hasNpwp, hasAccount, prospect = f
       </div>
 
       <div><label htmlFor="notes">Catatan (opsional)</label><textarea id="notes" name="notes" maxLength={1000} defaultValue={kol?.notes} style={{ minHeight: 64 }} /></div>
-      <div className="row">
+      <FormFooter cancelHref={editing ? undefined : '/dashboard/kol'}>
         <button className="primary" disabled={pending}>{pending ? 'Menyimpan...' : editing ? 'Simpan perubahan' : prospect ? 'Simpan prospek' : 'Simpan KOL'}</button>
         {state?.ok && <span className="ok" role="status">{state.ok}</span>}
         {state?.error && <span className="error" role="alert">{state.error}</span>}
-      </div>
+      </FormFooter>
     </form>
   );
 }

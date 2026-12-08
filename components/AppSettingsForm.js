@@ -5,7 +5,8 @@ import { primaryVars } from '@/lib/color';
 import Logo from '@/components/Logo';
 
 const PRESETS = [
-  { label: 'Biru (bawaan)', value: '#5d87ff' },
+  { label: 'Berry Gudcare (bawaan)', value: '#be123c' },
+  { label: 'Biru', value: '#5d87ff' },
   { label: 'Pink Gudcare', value: '#fd9aae' },
   { label: 'Hijau', value: '#13a89e' },
   { label: 'Ungu', value: '#7c5cfc' },
@@ -60,7 +61,7 @@ export default function AppSettingsForm({ initial }) {
               </button>
             ))}
           </div>
-          <p className="muted" style={{ margin: '4px 0 0' }}>Dipakai untuk tombol, menu aktif, link, dan grafik di dashboard. Warna teks di atasnya disesuaikan otomatis agar tetap terbaca.</p>
+          <p className="muted" style={{ margin: '4px 0 0' }}>Warna identitas aplikasi dan tampilan masuk. Workspace menggunakan palet Gudcare.</p>
         </div>
         <div>
           <label htmlFor="icon_bg">Warna latar ikon aplikasi (Android/iPhone)</label>

@@ -10,6 +10,8 @@ import ShipmentForm from '@/components/ShipmentForm';
 import { StatusTag } from '@/components/ShipmentsBoard';
 import ShipmentSteps, { trackingSearchUrl } from '@/components/ShipmentSteps';
 import TrackLink from '@/components/TrackLink';
+import DetailTabs from '@/components/DetailTabs';
+import { FormWorkspace } from '@/components/WorkspaceUI';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Pengiriman KOL' };
@@ -29,8 +31,9 @@ export default async function KolShipmentPage({ params }) {
         <Link className="btn" href={`/dashboard/kol/${kol.id}`}>Data KOL</Link>
         <a className="btn" href={`/dashboard/shipments/label?id=k${shipment.id}`} target="_blank" rel="noreferrer">Cetak label</a>
       </PageHeader>
+      <DetailTabs items={[{ href: '#status-paket', label: 'Ringkasan' }, { href: '#update-paket', label: 'Update pengiriman' }, { href: '#riwayat-paket', label: 'Riwayat' }]} />
 
-      <div className="panel">
+      <div className="panel detail-anchor" id="status-paket">
         <div className="row between" style={{ marginBottom: 16 }}>
           <h2 style={{ margin: 0 }}>Status pengiriman</h2>
           <StatusTag status={shipment.status} />
@@ -51,16 +54,8 @@ export default async function KolShipmentPage({ params }) {
         <TrackLink token={shipment.track_token} name={kol.name} phone={kol.phone} brandName={kol.brand_name} />
       </div>
 
-      <div className="split">
-        <div className="panel">
-          <h2>Update pengiriman</h2>
-          <ShipmentForm
-            target={{ name: 'kol_shipment_id', value: shipment.id }}
-            initial={{ status: shipment.status, items: shipment.items || '', courier: shipment.courier || '', tracking_no: shipment.tracking_no || '' }}
-          />
-        </div>
-
-        <div className="panel">
+      <FormWorkspace sidebar={(
+        <div className="panel detail-anchor" id="riwayat-paket">
           <h2>Riwayat</h2>
           <ol className="timeline">
             {events.map((e) => (
@@ -77,7 +72,12 @@ export default async function KolShipmentPage({ params }) {
             ))}
           </ol>
         </div>
-      </div>
+      )}>
+        <div className="panel detail-anchor" id="update-paket">
+          <h2>Update pengiriman</h2>
+          <ShipmentForm target={{ name: 'kol_shipment_id', value: shipment.id }} initial={{ status: shipment.status, items: shipment.items || '', courier: shipment.courier || '', tracking_no: shipment.tracking_no || '' }} />
+        </div>
+      </FormWorkspace>
     </>
   );
 }

@@ -19,7 +19,7 @@ function DealDetails({ kolId, collaboration, deal }) {
   const { deal_token, recipient_name, phone, email, address, invoice_name, submitted_at } = deal;
 
   return (
-    <section className="panel kol-collaboration stack" id="pengisian-kol">
+    <section className="panel kol-collaboration stack detail-anchor" id="pengisian-kol">
       <h2>Pengisian data oleh KOL</h2>
       {agreed && deal_token && <KolPublicLink path={`/kol/deal/${deal_token}`} label="Link pengisian data dan invoice KOL" />}
       {!submitted_at && (
@@ -74,9 +74,7 @@ export default async function KolCollaborationPage({ params }) {
       <PageHeader title={editing ? 'Ubah catatan kerja sama' : 'Tambah catatan kerja sama'} subtitle={`${kol.name} · ${kol.brand_name}`}>
         <Link className="btn" href={`/dashboard/kol/${kol.id}#kerja-sama`}>Kembali ke profil KOL</Link>
       </PageHeader>
-      <section className="panel kol-collaboration">
-        <KolCollaborationForm kolId={kol.id} collaboration={editing ? fields : null} />
-      </section>
+      <KolCollaborationForm kolId={kol.id} collaboration={editing ? fields : null} profile={{ name: kol.name, brand: kol.brand_name }} />
       {editing && <DealDetails kolId={kol.id} collaboration={fields} deal={{ deal_token, recipient_name, phone, email, address, invoice_name, submitted_at }} />}
     </>
   );

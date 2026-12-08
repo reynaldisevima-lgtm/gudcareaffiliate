@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useRef, useState } from 'react';
 import usePreservedAction from '@/components/usePreservedAction';
+import { CurrencyInput, FormFooter } from '@/components/WorkspaceUI';
 import { KOL_RATE_FIELDS } from '@/lib/kol-rates';
 import { PLATFORMS } from '@/lib/kol';
 import styles from '@/components/KolRateCatalog.module.css';
@@ -69,11 +70,10 @@ export default function KolRateForm({ action, offer, brands, defaultBrandId, pub
                 </select>
               ) : isTextArea ? (
                 <textarea {...field} rows={3} />
-              ) : (
+              ) : key === 'amount' ? <CurrencyInput {...field} /> : (
                 <input
                   {...field}
                   type={key === 'rate_card_url' ? 'url' : 'text'}
-                  inputMode={key === 'amount' ? 'numeric' : undefined}
                   autoComplete={key === 'name' ? 'name' : undefined}
                   autoCapitalize={key === 'handle' ? 'none' : undefined}
                   spellCheck={key === 'handle' ? false : undefined}
@@ -85,9 +85,9 @@ export default function KolRateForm({ action, offer, brands, defaultBrandId, pub
         })}
       </div>
       {state?.error && <p className={`error ${styles.error}`} id={errorId} role="alert">{state.error}</p>}
-      <button className="primary" disabled={pending}>
+      <FormFooter cancelHref={publicPath ? undefined : '/dashboard/kol/penawaran'}><button className="primary" disabled={pending}>
         {publicPath ? (pending ? 'Mengirim...' : 'Kirim penawaran') : (pending ? 'Menyimpan...' : 'Simpan penawaran')}
-      </button>
+      </button></FormFooter>
     </form>
   );
 }

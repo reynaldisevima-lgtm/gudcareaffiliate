@@ -11,6 +11,7 @@ import ConfirmButton from '@/components/ConfirmButton';
 import PageHeader from '@/components/PageHeader';
 import BrandFields from '@/components/BrandFields';
 import InviteLink from '@/components/InviteLink';
+import DetailTabs from '@/components/DetailTabs';
 
 export const dynamic = 'force-dynamic';
 
@@ -42,10 +43,11 @@ export default async function BrandDetailPage({ params }) {
     <>
       <PageHeader title={b.name} subtitle={`${fmtNum(stats.forms)} form · ${fmtNum(stats.responses)} jawaban · ${fmtNum(users.length)} akun`}>
         {isAdmin && <Link className="btn" href="/dashboard/brands">Semua brand</Link>}
-        <Link className="btn" href={`/dashboard/statistik${isAdmin ? `?brand=${b.id}` : ''}`}>Lihat dashboard brand</Link>
+        <Link className="btn" href={`/dashboard${isAdmin ? `?brand=${b.id}` : ''}`}>Lihat dashboard brand</Link>
       </PageHeader>
+      <DetailTabs items={[{ href: '#identitas', label: 'Ringkasan' }, { href: '#undangan', label: 'Undangan' }, { href: '#anggota', label: 'Anggota' }]} />
 
-      <section className="panel">
+      <section className="panel detail-anchor" id="identitas">
         <h2 style={{ marginBottom: 4 }}>Identitas & tampilan form</h2>
         <p className="muted">Logo, warna, dan tampilan berlaku untuk semua form milik {b.name}.</p>
         <ActionForm action={updateBrand}>
@@ -54,13 +56,13 @@ export default async function BrandDetailPage({ params }) {
         </ActionForm>
       </section>
 
-      <section className="panel">
+      <section className="panel detail-anchor" id="undangan">
         <h2 style={{ marginBottom: 4 }}>Undang tim brand</h2>
         <p className="muted">Kirim link ini ke tim {b.name}. Siapa pun yang masuk dengan Google lewat link ini langsung menjadi anggota brand ini.</p>
         <InviteLink brandId={b.id} brandName={b.name} token={b.invite_token} />
       </section>
 
-      <section className="panel">
+      <section className="panel detail-anchor" id="anggota">
         <h2 style={{ marginBottom: 4 }}>{isAdmin ? 'Akun login brand' : 'Anggota tim'}</h2>
         {users.length === 0 ? (
           <p className="muted">Belum ada akun. Kirim link undangan di atas{isAdmin ? ' atau buat akun di bawah' : ''}.</p>

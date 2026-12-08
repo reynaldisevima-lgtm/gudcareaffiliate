@@ -6,11 +6,14 @@ import { fmtUtc } from '@/lib/format';
 import { restoreForm, restoreResponse, revertForm, restoreKol } from '@/app/actions';
 import PageHeader from '@/components/PageHeader';
 import ConfirmButton from '@/components/ConfirmButton';
+import { DataTableToolbar, SearchField, StatusBadge, SurfaceCard } from '@/components/WorkspaceUI';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Log aktivitas' };
 
 const PAGE = 50;
+const MODULES = { form: 'Form', response: 'Jawaban', shipment: 'Pengiriman', kol: 'KOL', brand: 'Brand', user: 'Akun', settings: 'Pengaturan', workspace: 'Workspace' };
+const ACTION_TONES = { buat: 'green', ubah: 'blue', hapus: 'rose', pulih: 'purple', unduh: 'amber' };
 
 function Changes({ changes }) {
   if (!changes?.length) return null;
@@ -31,6 +34,7 @@ export default async function AuditLogPage({ searchParams }) {
   const admin = await requireAdmin();
   const sp = await searchParams;
   const kind = KINDS.some((k) => k.value === sp.kind) ? sp.kind : '';
+  const module = typeof sp.module === 'string' && Object.hasOwn(MODULES, sp.module) ? sp.module : '';
   const q = typeof sp.q === 'string' ? sp.q.trim().slice(0, 100) : '';
   const brands = await db.all('SELECT id, name FROM brands WHERE workspace_id=? ORDER BY name', admin.workspace_id);
   const brand = brands.find((b) => String(b.id) === sp.brand);
@@ -44,6 +48,7 @@ export default async function AuditLogPage({ searchParams }) {
     args.push(...actions);
   }
   if (brand) { where.push('brand_id=?'); args.push(brand.id); }
+  if (module) { where.push('action LIKE ?'); args.push(`${module}.%`); }
   if (q) { where.push('(summary ILIKE ? OR actor_email ILIKE ? OR actor_name ILIKE ?)'); args.push(`%${q}%`, `%${q}%`, `%${q}%`); }
   if (before) { where.push('id<?'); args.push(before); }
   const rows = await db.all(
@@ -70,7 +75,7 @@ export default async function AuditLogPage({ searchParams }) {
     kolIds.length ? (await db.all(`SELECT k.id, k.deleted_at FROM kols k JOIN brands b ON b.id=k.brand_id WHERE b.workspace_id=? AND k.id IN (${kolIds.map(() => '?').join(',')})`, admin.workspace_id, ...kolIds)).map((k) => [k.id, k]) : []
   );
   const brandName = new Map(brands.map((b) => [b.id, b.name]));
-  const href = (extra) => '?' + new URLSearchParams({ ...(kind ? { kind } : {}), ...(brand ? { brand: brand.id } : {}), ...(q ? { q } : {}), ...extra });
+  const href = (extra) => '?' + new URLSearchParams({ ...(kind ? { kind } : {}), ...(module ? { module } : {}), ...(brand ? { brand: brand.id } : {}), ...(q ? { q } : {}), ...extra });
 
   function Action({ l }) {
     const f = l.target_type === 'form' ? formState.get(l.target_id) : null;
@@ -125,7 +130,10 @@ export default async function AuditLogPage({ searchParams }) {
     <>
       <PageHeader title="Log aktivitas" subtitle="Siapa melakukan apa dan kapan. Form dan jawaban yang terhapus bisa dipulihkan dari sini." />
 
-      <form method="get" className="row" style={{ marginBottom: 16 }} role="search">
+      <SurfaceCard className="table-card">
+      <DataTableToolbar>
+        <SearchField label="Cari log" placeholder="Cari pengguna, email, atau aktivitas" defaultValue={q} />
+        <select name="module" defaultValue={module} aria-label="Modul"><option value="">Semua modul</option>{Object.entries(MODULES).map(([key, label]) => <option key={key} value={key}>{label}</option>)}</select>
         <select name="kind" defaultValue={kind} aria-label="Jenis aktivitas" style={{ width: 'auto' }}>
           <option value="">Semua aktivitas</option>
           {KINDS.map((k) => <option key={k.value} value={k.value}>{k.label}</option>)}
@@ -134,30 +142,24 @@ export default async function AuditLogPage({ searchParams }) {
           <option value="">Semua brand</option>
           {brands.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}
         </select>
-        <input type="search" name="q" defaultValue={q} placeholder="Cari nama form, email, atau pengguna" aria-label="Cari log" style={{ maxWidth: 320 }} />
         <button>Terapkan</button>
-        {(kind || brand || q) && <Link href="?">Hapus filter</Link>}
-      </form>
+        {(kind || module || brand || q) && <Link href="/dashboard/log">Hapus filter</Link>}
+      </DataTableToolbar>
 
-      <div className="panel scroll" style={{ padding: 0 }}>
         {logs.length === 0 ? (
-          <p className="muted" style={{ padding: 20, margin: 0 }}>{kind || brand || q ? 'Tidak ada aktivitas yang cocok dengan filter.' : 'Belum ada aktivitas tercatat.'}</p>
+          <p className="muted" style={{ padding: 20, margin: 0 }}>{kind || module || brand || q ? 'Tidak ada aktivitas yang cocok dengan filter.' : 'Belum ada aktivitas tercatat.'}</p>
         ) : (
-          <table className="log-table">
-            <thead>
-              <tr><th>Waktu (UTC)</th><th>Pengguna</th><th>Aktivitas</th><th></th></tr>
-            </thead>
-            <tbody>
+          <ol className="activity-list" aria-label="Riwayat aktivitas" role="list">
               {logs.map((l) => {
                 const a = ACTIONS[l.action] || { label: l.action, kind: 'ubah' };
+                const actor = l.actor_name || l.actor_email;
                 return (
-                  <tr key={l.id}>
-                    <td className="muted" style={{ whiteSpace: 'nowrap' }}>{fmtUtc(l.created_at).replace(' UTC', '')}</td>
-                    <td>
-                      {l.actor_email ? <>{l.actor_name || l.actor_email}<div className="muted">{l.actor_email}{l.actor_role === 'admin' ? ' · admin' : ''}</div></> : <span className="muted">Tanpa login</span>}
-                    </td>
-                    <td>
-                      <span className={`tag k-${a.kind}`}>{a.label}</span> {l.summary}
+                  <li key={l.id}>
+                    <span className="activity-avatar" aria-hidden="true">{actor ? actor.trim().split(/\s+/).slice(0, 2).map((part) => part[0]).join('').toUpperCase() : '—'}</span>
+                    <div className="activity-main">
+                      <div className="activity-meta"><strong>{actor || 'Tanpa login'}</strong><StatusBadge tone={ACTION_TONES[a.kind]}>{a.label}</StatusBadge><time dateTime={`${l.created_at.replace(' ', 'T')}Z`}>{fmtUtc(l.created_at)}</time></div>
+                      {l.actor_email && l.actor_email !== actor && <p className="muted">{l.actor_email}{l.actor_role === 'admin' ? ' · admin' : ''}</p>}
+                      <p>{l.summary}</p>
                       {l.brand_id && brandName.get(l.brand_id) && <div className="muted">Brand: {brandName.get(l.brand_id)}{l.ip ? ` · IP ${l.ip}` : ''}</div>}
                       {!l.brand_id && l.ip && <div className="muted">IP {l.ip}</div>}
                       {l.details?.changes?.length > 0 && (
@@ -166,15 +168,14 @@ export default async function AuditLogPage({ searchParams }) {
                           <Changes changes={l.details.changes} />
                         </details>
                       )}
-                    </td>
-                    <td style={{ whiteSpace: 'nowrap' }}><Action l={l} /></td>
-                  </tr>
+                    </div>
+                    <div className="activity-actions"><Action l={l} /></div>
+                  </li>
                 );
               })}
-            </tbody>
-          </table>
+          </ol>
         )}
-      </div>
+      </SurfaceCard>
       {more && (
         <p><Link className="btn" href={href({ before: logs[logs.length - 1].id })}>Tampilkan aktivitas lebih lama</Link></p>
       )}

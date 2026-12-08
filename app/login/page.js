@@ -20,7 +20,7 @@ const errors = (APP) => ({
 });
 
 export default async function LoginPage({ searchParams }) {
-  if (await getUser()) redirect('/dashboard/statistik');
+  if (await getUser()) redirect('/dashboard');
   const { error } = await searchParams;
   const google = googleEnabled();
   const app = await getSettings(PLATFORM_WORKSPACE);

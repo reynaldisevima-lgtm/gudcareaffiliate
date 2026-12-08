@@ -10,10 +10,10 @@ export default async function manifest() {
     short_name: s.app_name,
     description: `Kelola form survey affiliate, hasil, dan pengiriman barang brand ${s.app_name}.`,
     lang: 'id',
-    start_url: '/dashboard/statistik',
+    start_url: '/dashboard',
     scope: '/',
     display: 'standalone',
-    background_color: '#ffffff',
+    background_color: '#f7f5f2',
     theme_color: s.primary,
     icons: [
       { src: s.icons.any192, sizes: '192x192', type: 'image/png', purpose: 'any' },
@@ -21,8 +21,8 @@ export default async function manifest() {
       { src: s.icons.maskable512, sizes: '512x512', type: 'image/png', purpose: 'maskable' },
     ],
     shortcuts: [
-      { name: 'Dashboard', url: '/dashboard/statistik', icons: [{ src: s.icons.any192, sizes: '192x192' }] },
-      { name: 'Form', url: '/dashboard', icons: [{ src: s.icons.any192, sizes: '192x192' }] },
+      { name: 'Dashboard', url: '/dashboard', icons: [{ src: s.icons.any192, sizes: '192x192' }] },
+      { name: 'Form', url: '/dashboard/forms', icons: [{ src: s.icons.any192, sizes: '192x192' }] },
       { name: 'Pengiriman', url: '/dashboard/shipments', icons: [{ src: s.icons.any192, sizes: '192x192' }] },
     ],
   };

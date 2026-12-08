@@ -35,10 +35,10 @@ export default async function LabelPage({ searchParams }) {
     <>
       <style>{`${SIZES[size].page}
         @media print {
-          .sidebar, .header, .backdrop, .label-toolbar { display: none !important; }
+          .sidebar, .header, .backdrop, .label-toolbar, .skip-link { display: none !important; }
           .main-wrap { margin: 0 !important; }
           .main-wrap > main.container { padding: 0 !important; max-width: none !important; margin: 0 !important; }
-          body { background: #fff !important; }
+          body, .workspace-shell { background: #fff !important; }
         }`}</style>
       <div className="label-toolbar panel">
         <div className="row between">

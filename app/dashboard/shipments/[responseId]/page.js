@@ -10,6 +10,8 @@ import { StatusTag } from '@/components/ShipmentsBoard';
 import ShipmentSteps, { trackingSearchUrl } from '@/components/ShipmentSteps';
 import TrackLink from '@/components/TrackLink';
 import { listShipments } from '@/lib/shipments';
+import DetailTabs from '@/components/DetailTabs';
+import { FormWorkspace } from '@/components/WorkspaceUI';
 
 export const dynamic = 'force-dynamic';
 
@@ -36,8 +38,9 @@ export default async function ShipmentDetailPage({ params }) {
         <Link className="btn" href={`/dashboard/forms/${form.id}/shipments`}>Kembali ke daftar</Link>
         <a className="btn" href={`/dashboard/shipments/label?id=r${response.id}`} target="_blank" rel="noreferrer">Cetak label</a>
       </PageHeader>
+      <DetailTabs items={[{ href: '#status-paket', label: 'Ringkasan' }, { href: '#update-paket', label: 'Update pengiriman' }, { href: '#riwayat-paket', label: 'Riwayat' }, { href: '#jawaban-pengisi', label: 'Jawaban' }]} />
 
-      <div className="panel">
+      <div className="panel detail-anchor" id="status-paket">
         <div className="row between" style={{ marginBottom: 16 }}>
           <h2 style={{ margin: 0 }}>Status pengiriman</h2>
           <StatusTag status={status} />
@@ -57,16 +60,8 @@ export default async function ShipmentDetailPage({ params }) {
         <TrackLink token={response.track_token} name={who.name} phone={who.detail} brandName={brand.name} />
       </div>
 
-      <div className="split">
-        <div className="panel">
-          <h2>Update pengiriman</h2>
-          <ShipmentForm
-            target={{ name: 'response_id', value: response.id }}
-            initial={{ status, items: shipment?.items || '', courier: shipment?.courier || '', tracking_no: shipment?.tracking_no || '' }}
-          />
-        </div>
-
-        <div className="panel">
+      <FormWorkspace sidebar={(
+        <div className="panel detail-anchor" id="riwayat-paket">
           <h2>Riwayat</h2>
           {events.length === 0 ? (
             <p className="muted" style={{ margin: 0 }}>Belum ada update. Form mengisi pada {fmtUtc(response.created_at)}.</p>
@@ -91,7 +86,12 @@ export default async function ShipmentDetailPage({ params }) {
             </ol>
           )}
         </div>
-      </div>
+      )}>
+        <div className="panel detail-anchor" id="update-paket">
+          <h2>Update pengiriman</h2>
+          <ShipmentForm target={{ name: 'response_id', value: response.id }} initial={{ status, items: shipment?.items || '', courier: shipment?.courier || '', tracking_no: shipment?.tracking_no || '' }} />
+        </div>
+      </FormWorkspace>
 
       {others.length > 0 && (
         <div className="panel scroll">
@@ -113,7 +113,7 @@ export default async function ShipmentDetailPage({ params }) {
         </div>
       )}
 
-      <div className="panel">
+      <div className="panel detail-anchor" id="jawaban-pengisi">
         <h2>Jawaban pengisi</h2>
         <dl className="answers-dl">
           {questions.map((q) => {

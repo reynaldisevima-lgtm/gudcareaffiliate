@@ -3,6 +3,7 @@ import { useActionState, useEffect, useState } from 'react';
 import { updateShipment } from '@/app/actions';
 import { STATUSES, COURIERS, FLOW, statusLabel, detectCourier, cleanResi } from '@/lib/shipping';
 import ResiScanner from '@/components/ResiScanner';
+import { FormFooter, SectionDivider } from '@/components/WorkspaceUI';
 
 // target: { name: 'response_id' | 'kol_shipment_id', value } — penerima affiliate atau pengiriman KOL.
 export default function ShipmentForm({ target, initial }) {
@@ -28,6 +29,8 @@ export default function ShipmentForm({ target, initial }) {
   return (
     <form action={action} className="stack">
       <input type="hidden" name={target.name} value={target.value} />
+      <SectionDivider title="Detail paket" description="Perbarui tahap pengiriman, isi paket, dan nomor resi.">
+      <div className="form-fields">
       <div>
         <label htmlFor="status">Status</label>
         <select id="status" name="status" value={v.status} onChange={(e) => set({ status: e.target.value })}>
@@ -37,6 +40,7 @@ export default function ShipmentForm({ target, initial }) {
       <div>
         <label htmlFor="items">Barang yang dikirim</label>
         <input id="items" name="items" type="text" value={v.items} onChange={(e) => set({ items: e.target.value })} maxLength={500} placeholder="mis. Serum 30 ml x1, Sunscreen x1" />
+      </div>
       </div>
       <div>
         <label>Scan barcode resi</label>
@@ -60,6 +64,8 @@ export default function ShipmentForm({ target, initial }) {
           <input id="tracking_no" name="tracking_no" type="text" value={v.tracking_no} onChange={(e) => set({ tracking_no: e.target.value })} maxLength={60} />
         </div>
       </div>
+      </SectionDivider>
+      <SectionDivider title="Catatan pengiriman">
       <div>
         <label htmlFor="note">Catatan untuk riwayat (opsional)</label>
         <textarea id="note" name="note" value={note} onChange={(e) => setNote(e.target.value)} maxLength={500} placeholder="mis. Paket dititipkan ke satpam" style={{ minHeight: 72 }} />
@@ -68,11 +74,12 @@ export default function ShipmentForm({ target, initial }) {
           Tampilkan catatan ini ke pengisi di halaman lacak
         </label>
       </div>
-      <div className="row">
+      </SectionDivider>
+      <FormFooter cancelHref="/dashboard/shipments">
         <button className="primary" disabled={pending}>{pending ? 'Menyimpan...' : 'Simpan update'}</button>
         {state?.ok && <span className="ok" role="status">{state.ok}</span>}
         {state?.error && <span className="error" role="alert">{state.error}</span>}
-      </div>
+      </FormFooter>
     </form>
   );
 }

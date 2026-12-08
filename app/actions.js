@@ -35,7 +35,7 @@ export async function login(_prev, fd) {
   }
   await createSession(user.id);
   await audit(user, { action: 'login', summary: `${user.email} masuk dengan email & password`, brandId: user.brand_id });
-  redirect('/dashboard/statistik');
+  redirect('/dashboard');
 }
 
 export async function logout() {
@@ -272,7 +272,7 @@ export async function createForm(fd) {
   const user = await requireUser();
   const brandId = user.role === 'admin' ? Number(fd.get('brand_id')) : user.brand_id;
   const brand = brandId && canAffiliate(user) && (await getAccessibleBrand(user, brandId));
-  if (!brand) redirect('/dashboard');
+  if (!brand) redirect('/dashboard/forms');
   const slug = crypto.randomBytes(5).toString('hex');
   const r = await db.get(
     'INSERT INTO forms (brand_id,slug,title,description,questions) VALUES (?,?,?,?,?) RETURNING id',
@@ -305,7 +305,7 @@ export async function saveForm(id, payload) {
     const before = { title: form.title, description: form.description, thank_you: form.thank_you, is_active: form.is_active, questions: form.questions };
     await audit(user, { action: 'form.update', summary: `Mengubah form "${next.title}": ${changeNames(changes)}`, brandId: form.brand_id, target: { type: 'form', id: form.id }, details: { changes, before } });
   }
-  revalidatePath('/dashboard');
+  revalidatePath('/dashboard/forms');
   return { ok: true };
 }
 
@@ -314,10 +314,10 @@ export async function saveForm(id, payload) {
 export async function duplicateForm(fd) {
   const user = await requireUser();
   const form = await getAccessibleForm(user, fd.get('id'));
-  if (!form) redirect('/dashboard');
+  if (!form) redirect('/dashboard/forms');
   const brandId = user.role === 'admin' && fd.get('brand_id') ? Number(fd.get('brand_id')) : form.brand_id;
   const brand = await getAccessibleBrand(user, brandId);
-  if (!brand) redirect('/dashboard');
+  if (!brand) redirect('/dashboard/forms');
   const slug = crypto.randomBytes(5).toString('hex');
   const r = await db.get(
     'INSERT INTO forms (brand_id,slug,title,description,thank_you,questions,is_active) VALUES (?,?,?,?,?,?,?) RETURNING id',
@@ -336,7 +336,7 @@ export async function deleteForm(fd) {
     const { n } = await db.get('SELECT COUNT(*)::int AS n FROM responses WHERE form_id=? AND deleted_at IS NULL', form.id);
     await audit(user, { action: 'form.delete', summary: `Menghapus form "${form.title}" beserta ${n} jawaban`, brandId: form.brand_id, target: { type: 'form', id: form.id } });
   }
-  redirect('/dashboard');
+  redirect('/dashboard/forms');
 }
 
 export async function deleteResponse(fd) {
@@ -516,6 +516,7 @@ export async function saveKolCollaboration(_prev, fd) {
   const kol = await getAccessibleKol(user, fd.get('kol_id'));
   if (!kol) return { error: 'KOL tidak ditemukan.' };
 
+  if (!fd.get('collaboration_id') && fd.get('save_draft') === '1') fd.set('status', 'prospect');
   const result = readCollaborationForm(fd);
   if (result.error) return { error: result.error };
   const { campaign, status, rate_card_amount, rate_card_url, offer_amount, agreed_amount, sow, notes, follow_up_on } = result.value;

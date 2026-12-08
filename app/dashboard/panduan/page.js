@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { requireAdmin } from '@/lib/auth';
 import PageHeader from '@/components/PageHeader';
+import { FormWorkspace } from '@/components/WorkspaceUI';
 
 export const metadata = { title: 'Panduan admin' };
 
@@ -26,7 +27,7 @@ const SECTIONS = [
 
 function Section({ id, title, children }) {
   return (
-    <section id={id} className="panel guide">
+    <section id={id} className="panel guide section-anchor">
       <h2>{title}</h2>
       {children}
     </section>
@@ -37,14 +38,16 @@ export default async function GuidePage() {
   await requireAdmin();
   return (
     <>
-      <PageHeader title="Panduan admin" subtitle="Cara memakai Gudcare Survey dari awal sampai pengiriman barang ke affiliate. Halaman ini hanya terlihat oleh admin." />
+      <PageHeader title="Panduan admin" subtitle="Kelola brand, form affiliate, KOL, dan pengiriman." />
 
+      <FormWorkspace sidebar={(
       <nav className="panel guide-toc" aria-label="Daftar isi">
         <h2>Daftar isi</h2>
         <ol>
           {SECTIONS.map(([id, title]) => <li key={id}><a href={`#${id}`}>{title}</a></li>)}
         </ol>
       </nav>
+      )}>
 
       <Section id="peran" title="1. Siapa melakukan apa">
         <dl className="roles">
@@ -228,7 +231,7 @@ export default async function GuidePage() {
           <li>Ubah <B>Teks di halaman login</B> bila perlu.</li>
           <li>Unggah <B>Logo</B> (PNG/JPG/SVG, maks. 300 KB). Logo ini juga menjadi ikon tab browser dan ikon aplikasi di HP. Centang/hilangkan <B>Tampilkan nama aplikasi di samping logo</B> sesuai bentuk logo; bila logo sudah berisi tulisan, hilangkan centangnya.</li>
           <li>Atur <B>Warna latar ikon aplikasi</B>: warna di sekitar logo pada ikon Android/iPhone yang berbentuk persegi atau bulat penuh.</li>
-          <li>Pilih <B>Warna utama</B> untuk tombol, menu aktif, link, dan grafik. Warna teks di atasnya otomatis disesuaikan agar tetap terbaca.</li>
+          <li>Pilih <B>Warna utama</B> untuk identitas aplikasi dan tampilan masuk. Menu kerja menggunakan palet Gudcare yang seragam.</li>
           <li>Lihat hasilnya di <em>Pratinjau</em>, lalu klik <B>Simpan pengaturan</B>. Semua pengguna langsung melihat tampilan baru.</li>
         </ol>
         <p>Untuk kembali ke tampilan awal, klik <B>Kembalikan ke bawaan</B>.</p>
@@ -289,6 +292,7 @@ export default async function GuidePage() {
         </dl>
         <p style={{ margin: 0 }}><Link href="#peran">Kembali ke atas</Link></p>
       </Section>
+      </FormWorkspace>
     </>
   );
 }

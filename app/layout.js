@@ -3,6 +3,7 @@ import { PwaRegister } from '@/components/Pwa';
 import { getSettings } from '@/lib/settings';
 import { primaryVars } from '@/lib/color';
 import './globals.css';
+import './workspace.css';
 
 const jakarta = Plus_Jakarta_Sans({ subsets: ['latin'], weight: ['400', '500', '600', '700'], display: 'swap', variable: '--font-jakarta' });
 

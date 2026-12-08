@@ -11,7 +11,7 @@ export const metadata = { title: 'Daftar project leader' };
 
 // Pendaftaran project leader: membuat workspace sendiri (brand, form, KOL, dan pengaturan terpisah).
 export default async function SignupPage() {
-  if (await getUser()) redirect('/dashboard/statistik');
+  if (await getUser()) redirect('/dashboard');
   const app = await getSettings(PLATFORM_WORKSPACE);
   return (
     <div className="auth">

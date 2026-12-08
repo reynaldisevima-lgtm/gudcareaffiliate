@@ -29,7 +29,7 @@ export default async function ResponsesPage({ params }) {
       </PageHeader>
       <FormTabs formId={form.id} active="responses" />
 
-      <div className="panel scroll" style={{ padding: 0 }}>
+      <div className="panel table-card scroll" tabIndex={0} role="region" aria-label="Jawaban form">
         {rows.length === 0 ? (
           <p className="muted" style={{ padding: 20, margin: 0 }}>Belum ada jawaban.</p>
         ) : (
@@ -39,7 +39,7 @@ export default async function ResponsesPage({ params }) {
                 <th>Waktu (UTC)</th>
                 <th>Pengiriman</th>
                 {questions.map((q) => <th key={q.id}>{q.label}</th>)}
-                <th></th>
+                <th className="table-actions">Tindakan</th>
               </tr>
             </thead>
             <tbody>
@@ -59,7 +59,7 @@ export default async function ResponsesPage({ params }) {
                       </td>
                     );
                   })}
-                  <td>
+                  <td className="table-actions">
                     <form action={deleteResponse}>
                       <input type="hidden" name="id" value={r.id} />
                       <ConfirmButton className="small danger" message="Hapus jawaban ini? Admin masih bisa memulihkannya dari Log aktivitas.">Hapus</ConfirmButton>

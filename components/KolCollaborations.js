@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { COLLABORATION_STATUSES } from '@/lib/kol-collaboration';
 import { fmtNum } from '@/lib/format';
+import { StatusBadge } from '@/components/WorkspaceUI';
 
 const dateFormat = new Intl.DateTimeFormat('id-ID', { dateStyle: 'medium', timeZone: 'UTC' });
 const rupiah = (amount) => amount == null ? '-' : `Rp${fmtNum(Number(amount))}`;
@@ -8,7 +9,7 @@ const rupiah = (amount) => amount == null ? '-' : `Rp${fmtNum(Number(amount))}`;
 export default function KolCollaborations({ kolId, collaborations }) {
   const base = `/dashboard/kol/${kolId}/kerja-sama`;
   return (
-    <section className="panel kol-collaboration" id="kerja-sama" aria-labelledby="kerja-sama-heading">
+    <section className="panel kol-collaboration detail-anchor" id="kerja-sama" aria-labelledby="kerja-sama-heading">
       <div className="row between" style={{ marginBottom: 12 }}>
         <h2 id="kerja-sama-heading" style={{ margin: 0 }}>Kerja sama KOL</h2>
         <Link className="btn primary" href={`${base}/baru`}>Tambah catatan kerja sama</Link>
@@ -23,7 +24,7 @@ export default function KolCollaborations({ kolId, collaborations }) {
               <dl className="answers-dl kol-collaboration-fields">
                 <div>
                   <dt>Status</dt>
-                  <dd>{COLLABORATION_STATUSES[row.status]}</dd>
+                  <dd><StatusBadge tone={{ negotiating: 'amber', contacted: 'blue', agreed: 'green', declined: 'rose' }[row.status]}>{COLLABORATION_STATUSES[row.status]}</StatusBadge></dd>
                   {(row.status === 'agreed' || row.received_details) && (
                     <dd><Link href={`${base}/${row.id}#pengisian-kol`}>{row.received_details ? 'Lihat data dan invoice' : 'Link pengisian KOL'}</Link></dd>
                   )}

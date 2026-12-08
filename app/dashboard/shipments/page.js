@@ -23,19 +23,7 @@ export default async function ShipmentsPage({ searchParams }) {
   return (
     <>
       <PageHeader title="Pengiriman barang" subtitle="Lacak barang contoh / sponsor untuk affiliate (pengisi form) dan KOL, lalu cetak labelnya." />
-      <form method="get" className="row" style={{ marginBottom: 16 }}>
-        {status && <input type="hidden" name="status" value={status} />}
-        {q && <input type="hidden" name="q" value={q} />}
-        {kind && <input type="hidden" name="kind" value={kind} />}
-        <select name="form" defaultValue={formId} aria-label="Filter form" style={{ width: 'auto', minWidth: 240 }}>
-          <option value="">Semua form</option>
-          {forms.map((f) => (
-            <option key={f.id} value={f.id}>{f.title}{isAdmin ? ` · ${f.brand_name}` : ''}</option>
-          ))}
-        </select>
-        <button>Terapkan</button>
-      </form>
-      <ShipmentsBoard rows={rows} status={status} kind={kind} q={q} query={formId ? { form: formId } : {}} showForm={!formId} showKind={canAffiliate(user) && canKol(user)} />
+      <ShipmentsBoard rows={rows} status={status} kind={kind} q={q} query={formId ? { form: formId } : {}} showForm={!formId} showKind={canAffiliate(user) && canKol(user)} formOptions={forms} formId={formId} showBrand={isAdmin} />
     </>
   );
 }

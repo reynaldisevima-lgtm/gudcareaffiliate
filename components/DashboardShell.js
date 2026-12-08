@@ -34,6 +34,9 @@ export default function DashboardShell({ app, user, children }) {
   const [open, setOpen] = useState(false);
   const [menu, setMenu] = useState(false);
   const profileRef = useRef(null);
+  const profileButton = useRef(null);
+  const menuButton = useRef(null);
+  const closeButton = useRef(null);
   const isAdmin = user.role === 'admin';
   const displayName = user.name || user.email;
 
@@ -42,61 +45,90 @@ export default function DashboardShell({ app, user, children }) {
   useEffect(() => {
     if (!menu) return;
     const onDown = (e) => { if (!profileRef.current?.contains(e.target)) setMenu(false); };
-    const onKey = (e) => { if (e.key === 'Escape') setMenu(false); };
+    const onKey = (e) => { if (e.key === 'Escape') { setMenu(false); profileButton.current?.focus(); } };
     document.addEventListener('mousedown', onDown);
     document.addEventListener('keydown', onKey);
     return () => { document.removeEventListener('mousedown', onDown); document.removeEventListener('keydown', onKey); };
   }, [menu]);
 
+  function closeSidebar() {
+    setOpen(false);
+    menuButton.current?.focus();
+  }
+
+  useEffect(() => {
+    if (open) closeButton.current?.focus();
+  }, [open]);
+
+  function handleSidebarKey(event) {
+    if (!open) return;
+    if (event.key === 'Escape') closeSidebar();
+    if (event.key !== 'Tab') return;
+    const links = [...event.currentTarget.querySelectorAll('a[href], button')];
+    const first = links[0];
+    const last = links.at(-1);
+    if (event.shiftKey && document.activeElement === first) {
+      event.preventDefault();
+      last?.focus();
+    } else if (!event.shiftKey && document.activeElement === last) {
+      event.preventDefault();
+      first?.focus();
+    }
+  }
+
   const nav = [
     ...(user.access !== 'kol' ? [
-    { href: '/dashboard/statistik', label: 'Dashboard', icon: 'chart', active: pathname.startsWith('/dashboard/statistik') },
-    { href: '/dashboard', label: 'Form', icon: 'forms', active: pathname === '/dashboard' || (pathname.startsWith('/dashboard/forms') && !pathname.endsWith('/shipments')) },
+    { href: '/dashboard', label: 'Dashboard', icon: 'chart', active: pathname === '/dashboard' || pathname === '/dashboard/statistik' },
+    { href: '/dashboard/forms', label: 'Form', icon: 'forms', active: pathname.startsWith('/dashboard/forms') && !pathname.endsWith('/shipments') },
     ] : []),
-    { href: '/dashboard/shipments', label: 'Pengiriman', icon: 'truck', active: (pathname.startsWith('/dashboard/shipments') && !pathname.startsWith('/dashboard/shipments/kol')) || /^\/dashboard\/forms\/\d+\/shipments/.test(pathname) },
-    ...(user.access !== 'affiliate' ? [{ href: '/dashboard/kol', label: 'KOL', icon: 'users', active: pathname.startsWith('/dashboard/kol') || pathname.startsWith('/dashboard/shipments/kol') }] : []),
+    { href: '/dashboard/shipments', label: 'Pengiriman', icon: 'truck', active: pathname.startsWith('/dashboard/shipments') || /^\/dashboard\/forms\/\d+\/shipments/.test(pathname) },
+    ...(user.access !== 'affiliate' ? [{ href: '/dashboard/kol', label: 'KOL', icon: 'users', active: pathname.startsWith('/dashboard/kol') }] : []),
     { href: '/dashboard/brands', label: isAdmin ? 'Brand & akun' : 'Brand saya', icon: 'brand', active: pathname.startsWith('/dashboard/brands') },
     ...(isAdmin
       ? [
           { href: '/dashboard/log', label: 'Log aktivitas', icon: 'history', active: pathname.startsWith('/dashboard/log') },
-          { href: '/dashboard/pengaturan', label: 'Pengaturan aplikasi', icon: 'settings', active: pathname.startsWith('/dashboard/pengaturan') },
-          { href: '/dashboard/panduan', label: 'Panduan admin', icon: 'book', active: pathname.startsWith('/dashboard/panduan') },
         ]
       : []),
-    ...(user.is_owner ? [{ href: '/dashboard/workspaces', label: 'Semua workspace', icon: 'brand', active: pathname.startsWith('/dashboard/workspaces') }] : []),
   ];
+  const settings = [
+    { href: '/dashboard/pengaturan', label: 'Pengaturan aplikasi', icon: 'settings' },
+    { href: '/dashboard/panduan', label: 'Panduan admin', icon: 'book' },
+  ];
+  const workspaceName = user.workspace_name || app.app_name;
+  const home = user.access === 'kol' ? '/dashboard/kol' : '/dashboard';
+  function navLink({ href, label, icon, active = pathname === href }) {
+    return <Link key={href} href={href} className={`side-link${active ? ' active' : ''}`} aria-current={active ? 'page' : undefined}><Icon name={icon} size={18} />{label}</Link>;
+  }
 
   return (
-    <>
-      <aside className={`sidebar${open ? ' open' : ''}`} aria-label="Navigasi">
+    <div className="workspace-shell">
+      <a className="skip-link" href="#workspace-content">Ke konten utama</a>
+      <aside id="workspace-navigation" className={`sidebar${open ? ' open' : ''}`} aria-label="Navigasi" onKeyDown={handleSidebarKey}>
         <div className="sidebar-brand">
-          <Link href="/dashboard" className="logo-link"><Logo app={app} /></Link>
-          <button type="button" className="icon-btn close-btn" onClick={() => setOpen(false)} aria-label="Tutup menu"><Icon name="close" /></button>
+          <Link href={home} className="logo-link"><Logo app={app} /></Link>
+          <button ref={closeButton} type="button" className="icon-btn close-btn" onClick={closeSidebar} aria-label="Tutup menu"><Icon name="close" /></button>
         </div>
-        <div className="side-label">Menu</div>
-        <nav>
-          {nav.map((n) => (
-            <Link key={n.href} href={n.href} className={`side-link${n.active ? ' active' : ''}`} aria-current={n.active ? 'page' : undefined}>
-              <Icon name={n.icon} />
-              {n.label}
-            </Link>
-          ))}
-        </nav>
+        <span className="workspace-name">{user.is_owner ? 'Pemilik workspace' : isAdmin ? 'Super admin' : user.brand_name || workspaceName}</span>
+        <div className="side-label" id="workspace-menu">Menu</div>
+        <nav aria-labelledby="workspace-menu">{nav.map(navLink)}</nav>
+        {isAdmin && <><div className="side-label" id="workspace-settings">Pengaturan</div><nav aria-labelledby="workspace-settings">{settings.map(navLink)}</nav></>}
+        {user.is_owner && <nav className="workspace-switcher" aria-label="Workspace">{navLink({ href: '/dashboard/workspaces', label: 'Semua workspace', icon: 'brand' })}</nav>}
       </aside>
-      <div className="backdrop" onClick={() => setOpen(false)} />
+      <div className="backdrop" onClick={closeSidebar} />
 
       <div className="main-wrap">
         <header className="header">
-          <button type="button" className="icon-btn menu-btn" onClick={() => setOpen(true)} aria-label="Buka menu"><Icon name="menu" /></button>
+          <button ref={menuButton} type="button" className="icon-btn menu-btn" onClick={() => setOpen(true)} aria-label="Buka menu" aria-controls="workspace-navigation" aria-expanded={open}><Icon name="menu" /></button>
+          <span className="topbar-workspace">{workspaceName}</span>
           <div className="spacer" />
           <InstallButton />
           <div className="profile" ref={profileRef}>
-            <button type="button" className="profile-btn" onClick={() => setMenu((m) => !m)} aria-expanded={menu} aria-haspopup="true">
+            <button ref={profileButton} type="button" className="profile-btn" onClick={() => setMenu((m) => !m)} aria-expanded={menu} aria-controls="workspace-profile" aria-label={`Akun ${displayName}`}>
               <span className="avatar" aria-hidden="true">{displayName[0]}</span>
               <span className="profile-name">{displayName}</span>
             </button>
             {menu && (
-              <div className="profile-menu">
+              <div id="workspace-profile" className="profile-menu">
                 <div className="who">
                   <span className="avatar lg" aria-hidden="true">{displayName[0]}</span>
                   <div>
@@ -112,8 +144,8 @@ export default function DashboardShell({ app, user, children }) {
             )}
           </div>
         </header>
-        <main className="container">{children}</main>
+        <main id="workspace-content" tabIndex={-1} className="container">{children}</main>
       </div>
-    </>
+    </div>
   );
 }

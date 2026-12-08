@@ -78,5 +78,5 @@ export async function GET(req) {
     : joined
       ? { action: 'join.invite', summary: `${email} bergabung ke brand ${joined.name} lewat link undangan`, brandId: joined.id }
       : { action: 'login.google', summary: `${email} masuk dengan Google`, brandId: user.brand_id });
-  return NextResponse.redirect(new URL('/dashboard/statistik', appOrigin(req)));
+  return NextResponse.redirect(new URL('/dashboard', appOrigin(req)));
 }

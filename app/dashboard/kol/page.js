@@ -5,6 +5,7 @@ import { parseKol } from '@/lib/kol';
 import { COLLABORATION_STATUSES } from '@/lib/kol-collaboration';
 import { fmtNum } from '@/lib/format';
 import PageHeader from '@/components/PageHeader';
+import { DataTableToolbar, SearchField, StatusBadge, SurfaceCard } from '@/components/WorkspaceUI';
 import { StatusTag } from '@/components/ShipmentsBoard';
 
 export const dynamic = 'force-dynamic';
@@ -45,8 +46,9 @@ export default async function KolListPage({ searchParams }) {
         <Link className="btn primary" href="/dashboard/kol/baru">Tambah KOL</Link>
         <Link className="btn" href="/dashboard/kol/baru?prospek=1">Tambah prospek</Link>
       </PageHeader>
-      <form method="get" className="row" style={{ marginBottom: 16 }} role="search">
-        <input type="search" name="q" defaultValue={q} placeholder="Cari nama, no. HP, kota, atau username" aria-label="Cari KOL" style={{ maxWidth: 340 }} />
+      <SurfaceCard className="table-card">
+      <DataTableToolbar>
+        <SearchField label="Cari KOL" placeholder="Cari nama, kota, atau username" defaultValue={q} />
         {isAdmin && (
           <select name="brand" defaultValue={brand?.id || ''} aria-label="Filter brand" style={{ width: 'auto', minWidth: 180 }}>
             <option value="">Semua brand</option>
@@ -59,8 +61,8 @@ export default async function KolListPage({ searchParams }) {
         </select>
         <button>Cari</button>
         {(q || brand || status) && <Link href="/dashboard/kol">Hapus filter</Link>}
-      </form>
-      <div className="panel scroll" style={{ padding: 0 }}>
+      </DataTableToolbar>
+      <div className="scroll" tabIndex={0} role="region" aria-label="Daftar KOL">
         {shown.length === 0 ? (
           <p className="muted" style={{ padding: 20, margin: 0 }}>{q || brand || status ? 'Tidak ada KOL yang cocok.' : 'Belum ada data KOL.'}</p>
         ) : (
@@ -74,7 +76,7 @@ export default async function KolListPage({ searchParams }) {
                 <th>Kota</th>
                 <th>Status kerja sama</th>
                 <th>Pengiriman</th>
-                <th></th>
+                <th className="table-actions">Tindakan</th>
               </tr>
             </thead>
             <tbody>
@@ -91,15 +93,16 @@ export default async function KolListPage({ searchParams }) {
                   </td>
                   <td style={{ whiteSpace: 'nowrap' }}>{k.phone || '-'}</td>
                   <td>{k.address.city || '-'}</td>
-                  <td>{COLLABORATION_STATUSES[k.collaboration_status] || '-'}</td>
+                  <td>{k.collaboration_status ? <StatusBadge tone={{ negotiating: 'amber', agreed: 'green', contacted: 'blue', declined: 'rose' }[k.collaboration_status]}>{COLLABORATION_STATUSES[k.collaboration_status]}</StatusBadge> : '—'}</td>
                   <td>{k.shipments ? <>{fmtNum(k.shipments)}× <StatusTag status={k.last_status} /></> : <span className="muted">Belum</span>}</td>
-                  <td><Link className="btn small" href={`/dashboard/kol/${k.id}`}>Detail</Link></td>
+                  <td className="table-actions"><Link className="btn small" href={`/dashboard/kol/${k.id}`}>Detail</Link></td>
                 </tr>
               ))}
             </tbody>
           </table>
         )}
       </div>
+      </SurfaceCard>
     </>
   );
 }
