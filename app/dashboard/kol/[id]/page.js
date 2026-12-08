@@ -32,7 +32,7 @@ export default async function KolDetailPage({ params }) {
   const [shipments, collaborations] = await Promise.all([
     db.all('SELECT id, status, items, courier, tracking_no, updated_at FROM shipments WHERE kol_id=? ORDER BY id DESC', k.id),
     db.all(
-      `SELECT c.id, c.campaign, c.status, c.rate_card_amount, c.rate_card_url, c.agreed_amount, c.follow_up_on::text,
+      `SELECT c.id, c.campaign, c.status, c.platform, c.sow, c.notes, c.rate_card_amount, c.rate_card_url, c.agreed_amount, c.follow_up_on::text,
               EXISTS (SELECT 1 FROM kol_deal_submissions d WHERE d.collaboration_id=c.id) AS received_details
        FROM kol_collaborations c WHERE c.kol_id=? ORDER BY c.id DESC`,
       k.id
@@ -61,11 +61,11 @@ export default async function KolDetailPage({ params }) {
             <div><dt>Alamat pengiriman</dt><dd>{formatAddress(k.address) || '-'}</dd></div>
           </dl>
           <h3 className="sub">Sosial media</h3>
-          <ul className="answers">
+          {k.socials.length ? <ul className="answers">
             {k.socials.map((s, i) => (
               <li key={i}><span><strong>{s.platform}</strong> · @{s.username}</span><span className="muted">{s.followers ? `${fmtNum(s.followers)} followers` : ''}</span></li>
             ))}
-          </ul>
+          </ul> : <p className="muted" style={{ margin: '8px 0 0' }}>Username belum dicatat.</p>}
         </section>
         <section className="panel">
           <h2>Pajak & rekening</h2>

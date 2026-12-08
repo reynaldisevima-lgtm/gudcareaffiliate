@@ -8,7 +8,8 @@ import { revalidatePath } from 'next/cache';
 import { db, newTrackToken } from '@/lib/db';
 import { createSession, requireUser, requireAdmin, getAccessibleForm, getAccessibleBrand, getAccessibleKol, canAffiliate, canKol, ACCESS, accessLabel } from '@/lib/auth';
 import { readKolForm, formatNpwp, hasKolShippingDetails, parseKol } from '@/lib/kol';
-import { COLLABORATION_STATUSES, readCollaborationForm } from '@/lib/kol-collaboration';
+import { COLLABORATION_STATUSES, readCollaborationForm, readKolProspectForm } from '@/lib/kol-collaboration';
+import { insertKolProspect } from '@/lib/kol-intake';
 import { defaultQuestions, sanitizeQuestions, HAS_OPTIONS, MAX_FILE } from '@/lib/questions';
 import { sanitizeStyle } from '@/lib/brandStyle';
 import { isStatus, statusLabel, respondent } from '@/lib/shipping';
@@ -475,29 +476,25 @@ export async function updateShipment(_prev, fd) {
 // Tambah / ubah KOL. NPWP & no. rekening kosong saat mengubah = tidak diubah.
 export async function saveKol(_prev, fd) {
   const user = await requireUser();
-  const id = Number(fd.get('id')) || null;
-  const existing = id ? await getAccessibleKol(user, id) : null;
-  if (id && !existing) return { error: 'KOL tidak ditemukan.' };
-  const brandId = existing ? existing.brand_id : user.role === 'admin' ? Number(fd.get('brand_id')) : user.brand_id;
-  const brand = canKol(user) && (await getAccessibleBrand(user, brandId));
-  if (!brand) return { error: 'Pilih brand.' };
-  const prospect = !existing && fd.get('prospect') === '1';
-  const contactOptional = existing ? !hasKolShippingDetails(parseKol(existing)) : prospect;
-  const r = readKolForm(fd, { editing: !!existing, contactOptional });
-  if (r.error) return { error: r.error };
-  const v = r.value;
-
-  if (!existing) {
-    const k = await db.get(
-      'INSERT INTO kols (brand_id,name,phone,email,address,socials,npwp,bank_name,bank_account,bank_holder,notes,is_prospect) VALUES (?,?,?,?,?,?,?,?,?,?,?,?) RETURNING id',
-      brand.id, v.name, v.phone, v.email, v.address, v.socials, v.npwp, v.bank_name, v.bank_account, v.bank_holder, v.notes, prospect
-    );
-    await audit(user, { action: 'kol.create', summary: `Menambah KOL ${v.name} untuk brand ${brand.name}`, brandId: brand.id, target: { type: 'kol', id: k.id } });
-    revalidatePath('/dashboard/kol', 'layout');
-    redirect(`/dashboard/kol/${k.id}${prospect ? '#kerja-sama' : ''}`);
+  if (!fd.get('id')) {
+    const brandId = user.role === 'admin' ? Number(fd.get('brand_id')) : user.brand_id;
+    const brand = canKol(user) && (await getAccessibleBrand(user, brandId));
+    if (!brand) return { error: 'Pilih brand.' };
+    const result = readKolProspectForm(fd);
+    if (result.error) return result;
+    const { name, status } = result.value;
+    const kol = await db.tx((t) => insertKolProspect(t, brand.id, result.value));
+    await audit(user, { action: 'kol.create', summary: `Menambah KOL ${name} untuk brand ${brand.name} (${COLLABORATION_STATUSES[status]})`, brandId: brand.id, target: { type: 'kol', id: kol.id } });
+    revalidatePath('/dashboard', 'layout');
+    redirect(`/dashboard/kol/${kol.id}#kerja-sama`);
   }
 
-  const next = { ...existing, ...v };
+  const existing = await getAccessibleKol(user, fd.get('id'));
+  if (!existing) return { error: 'KOL tidak ditemukan.' };
+  const profile = parseKol(existing);
+  const result = readKolForm(fd, { editing: true, contactOptional: !hasKolShippingDetails(profile), socialOptional: profile.socials.length === 0 });
+  if (result.error) return result;
+  const next = { ...existing, ...result.value };
   await db.run(
     'UPDATE kols SET name=?, phone=?, email=?, address=?, socials=?, npwp=?, bank_name=?, bank_account=?, bank_holder=?, notes=?, updated_at=utc_now() WHERE id=?',
     next.name, next.phone, next.email, next.address, next.socials, next.npwp, next.bank_name, next.bank_account, next.bank_holder, next.notes, existing.id
@@ -519,8 +516,8 @@ export async function saveKolCollaboration(_prev, fd) {
   if (!fd.get('collaboration_id') && fd.get('save_draft') === '1') fd.set('status', 'prospect');
   const result = readCollaborationForm(fd);
   if (result.error) return { error: result.error };
-  const { campaign, status, rate_card_amount, rate_card_url, offer_amount, agreed_amount, sow, notes, follow_up_on } = result.value;
-  const values = [campaign, status, rate_card_amount?.toString() ?? null, rate_card_url, offer_amount?.toString() ?? null, agreed_amount?.toString() ?? null, sow, notes, follow_up_on];
+  const { campaign, status, platform, rate_card_amount, rate_card_url, offer_amount, agreed_amount, sow, notes, follow_up_on } = result.value;
+  const values = [campaign, status, platform, rate_card_amount?.toString() ?? null, rate_card_url, offer_amount?.toString() ?? null, agreed_amount?.toString() ?? null, sow, notes, follow_up_on];
   const id = fd.get('collaboration_id');
 
   const saved = await db.tx(async (t) => {
@@ -528,15 +525,15 @@ export async function saveKolCollaboration(_prev, fd) {
     if (!active) return null;
     if (id) {
       return t.get(
-        `UPDATE kol_collaborations SET campaign=?, status=?, rate_card_amount=?, rate_card_url=?, offer_amount=?, agreed_amount=?, sow=?, notes=?, follow_up_on=?,
+        `UPDATE kol_collaborations SET campaign=?, status=?, platform=?, rate_card_amount=?, rate_card_url=?, offer_amount=?, agreed_amount=?, sow=?, notes=?, follow_up_on=?,
            deal_token=CASE WHEN ?='agreed' THEN deal_token ELSE NULL END
          WHERE kol_id=? AND id=? RETURNING id`,
         ...values, status, kol.id, Number(id)
       );
     }
     return t.get(
-      `INSERT INTO kol_collaborations (campaign, status, rate_card_amount, rate_card_url, offer_amount, agreed_amount, sow, notes, follow_up_on, kol_id)
-       VALUES (?,?,?,?,?,?,?,?,?,?) RETURNING id`,
+      `INSERT INTO kol_collaborations (campaign, status, platform, rate_card_amount, rate_card_url, offer_amount, agreed_amount, sow, notes, follow_up_on, kol_id)
+       VALUES (?,?,?,?,?,?,?,?,?,?,?) RETURNING id`,
       ...values, kol.id
     );
   });

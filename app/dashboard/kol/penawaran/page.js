@@ -27,7 +27,7 @@ function readOffers(scope, { brand, q, platform, page }) {
        SELECT c.id, k.id, c.campaign, k.name,
               COALESCE((SELECT string_agg('@' || (s.social->>'username'), ', ')
                         FROM jsonb_array_elements(COALESCE(NULLIF(k.socials, ''), '[]')::jsonb) s(social)), ''),
-              '', c.sow, '', c.rate_card_amount, '', c.rate_card_url, 'campaign', NULL::text, b.name
+              c.platform, c.sow, '', c.rate_card_amount, '', c.rate_card_url, 'campaign', NULL::text, b.name
        FROM kol_collaborations c JOIN kols k ON k.id=c.kol_id JOIN accessible_brands b ON b.id=k.brand_id
        WHERE k.deleted_at IS NULL AND (c.rate_card_amount IS NOT NULL OR c.rate_card_url <> '')
      )

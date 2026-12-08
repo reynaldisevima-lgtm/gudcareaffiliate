@@ -3,6 +3,7 @@
 import { useActionState, useState } from 'react';
 import { saveKolCollaboration } from '@/app/actions';
 import { COLLABORATION_AMOUNTS, COLLABORATION_STATUSES } from '@/lib/kol-collaboration';
+import { PLATFORMS } from '@/lib/kol';
 import { CurrencyInput, FormFooter, FormWorkspace, SectionDivider, StatusBadge, SurfaceCard } from '@/components/WorkspaceUI';
 
 export default function KolCollaborationForm({ kolId, collaboration, profile }) {
@@ -41,6 +42,13 @@ export default function KolCollaborationForm({ kolId, collaboration, profile }) 
           <label htmlFor="follow_up_on">Tanggal follow-up</label>
           <input {...field('follow_up_on')} type="date" min="1000-01-01" max="9999-12-31" />
         </div>
+        <div>
+          <label htmlFor="platform">Platform</label>
+          <select {...field('platform')}>
+            <option value="">Pilih platform</option>
+            {PLATFORMS.map((platform) => <option key={platform}>{platform}</option>)}
+          </select>
+        </div>
       </div>
       </SectionDivider>
 
@@ -65,8 +73,8 @@ export default function KolCollaborationForm({ kolId, collaboration, profile }) 
         <textarea {...field('sow')} maxLength={4000} placeholder="Jenis dan jumlah konten, jadwal tayang, revisi, dan hak pakai konten" rows={5} />
       </div>
       <div>
-        <label htmlFor="notes">Catatan negosiasi</label>
-        <textarea {...field('notes')} maxLength={4000} rows={4} />
+        <label htmlFor="notes">Keterangan {fields.status === 'declined' ? '(wajib)' : '(opsional)'}</label>
+        <textarea {...field('notes')} maxLength={4000} rows={4} required={fields.status === 'declined'} />
       </div>
       </SectionDivider>
 

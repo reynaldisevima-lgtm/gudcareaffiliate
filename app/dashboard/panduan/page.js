@@ -192,12 +192,13 @@ export default async function GuidePage() {
       </Section>
 
       <Section id="kol" title="9. Data KOL">
-        <p>Menu <B>KOL</B> menyimpan data talent KOL per brand, terpisah dari form affiliate: nama, no. HP/WhatsApp, alamat pengiriman, satu atau lebih akun sosial media, NPWP, dan rekening bank.</p>
+        <p>Menu <B>KOL</B> menyimpan penawaran, progress kerja sama, dan data pengiriman tiap KOL.</p>
         <ol>
           <li>Klik <B>Tambah KOL</B>. Admin memilih brand; tim brand otomatis memakai brand-nya sendiri.</li>
-          <li>Isi identitas dan alamat lengkap (provinsi, kota/kabupaten, alamat, kode pos).</li>
-          <li>Isi akun sosial media; klik <B>+ Tambah akun sosial media</B> untuk akun berikutnya (mis. Instagram dan TikTok).</li>
-          <li>Isi NPWP (15 atau 16 angka) dan rekening bank bila sudah ada, lalu klik <B>Simpan KOL</B>.</li>
+          <li>Isi nama KOL, rate card, SOW, dan platform. Nomor WhatsApp bisa ditambahkan jika sudah ada.</li>
+          <li>Pilih progress dan isi keterangan jika memilih <B>Tidak deal</B>. Klik <B>Simpan KOL</B> untuk mencatat penawaran awal.</li>
+          <li>Untuk pendataan tanpa login, buka <B>Link input tim</B> dan bagikan link khusus brand kepada spesialis KOL. Isian langsung masuk ke daftar KOL.</li>
+          <li>Buka profil KOL untuk mengubah progress atau melengkapi data. Setelah Deal, buat link pengisian alamat dan invoice dari catatan kerja sama.</li>
         </ol>
         <h3>Keamanan NPWP & rekening</h3>
         <ul>

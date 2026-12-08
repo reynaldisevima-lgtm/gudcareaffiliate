@@ -59,7 +59,7 @@ export default async function KolCollaborationPage({ params }) {
 
   const editing = collaborationId !== 'baru';
   const row = editing ? await db.get(
-    `SELECT c.id, c.campaign, c.status, c.rate_card_amount, c.rate_card_url, c.offer_amount, c.agreed_amount,
+    `SELECT c.id, c.campaign, c.status, c.platform, c.rate_card_amount, c.rate_card_url, c.offer_amount, c.agreed_amount,
             c.sow, c.notes, c.follow_up_on::text, c.deal_token,
             s.recipient_name, s.phone, s.email, s.address, s.invoice_name, s.submitted_at
      FROM kol_collaborations c LEFT JOIN kol_deal_submissions s ON s.collaboration_id=c.id

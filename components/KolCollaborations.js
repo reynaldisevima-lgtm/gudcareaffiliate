@@ -40,6 +40,11 @@ export default function KolCollaborations({ kolId, collaborations }) {
                 <div><dt>Nominal deal</dt><dd>{rupiah(row.agreed_amount)}</dd></div>
                 <div><dt>Follow-up</dt><dd>{row.follow_up_on ? <time dateTime={row.follow_up_on}>{dateFormat.format(new Date(row.follow_up_on))}</time> : '-'}</dd></div>
               </dl>
+              {(row.platform || row.sow || row.notes) && <dl className="answers-dl" style={{ marginTop: 12 }}>
+                {row.platform && <div><dt>Platform</dt><dd>{row.platform}</dd></div>}
+                {row.sow && <div><dt>SOW</dt><dd>{row.sow}</dd></div>}
+                {row.notes && <div><dt>Keterangan</dt><dd>{row.notes}</dd></div>}
+              </dl>}
             </li>
           ))}
         </ul>
