@@ -26,7 +26,7 @@ export default function KolCollaborations({ kolId, collaborations }) {
                   <dt>Status</dt>
                   <dd><StatusBadge tone={{ negotiating: 'amber', contacted: 'blue', agreed: 'green', declined: 'rose' }[row.status]}>{COLLABORATION_STATUSES[row.status]}</StatusBadge></dd>
                   {(row.status === 'agreed' || row.received_details) && (
-                    <dd><Link href={`${base}/${row.id}#pengisian-kol`}>{row.received_details ? 'Lihat data dan invoice' : 'Link pengisian KOL'}</Link></dd>
+                    <dd><Link href={`${base}/${row.id}#pengisian-kol`}>{row.received_details ? 'Lihat produk, data, dan invoice' : 'Atur produk dan link KOL'}</Link></dd>
                   )}
                 </div>
                 <div>

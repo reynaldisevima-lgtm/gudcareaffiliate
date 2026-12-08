@@ -2,13 +2,16 @@
 
 import { useState } from 'react';
 import { submitKolDeal } from '@/app/kol-deal-actions';
+import KolDealProductsList from '@/components/KolDealProductsList';
 import usePreservedAction from '@/components/usePreservedAction';
 import { PROVINCES } from '@/lib/address';
+import { kolDealProductsRevision } from '@/lib/kol-deal-products';
 import { MAX_FILE } from '@/lib/questions';
 
-export default function KolDealForm({ token, submitted }) {
+export default function KolDealForm({ token, submitted, initialProducts }) {
   const { state, pending, form } = usePreservedAction(submitKolDeal.bind(null, token), `/kol/deal/${token}`);
   const [fields, setFields] = useState({});
+  const products = state?.products ?? initialProducts;
   const field = (name) => ({
     id: name,
     name,
@@ -18,18 +21,29 @@ export default function KolDealForm({ token, submitted }) {
       setFields((current) => ({ ...current, [name]: value }));
     },
   });
+  const productSummary = products.length > 0 && (
+    <section aria-labelledby="deal-products">
+      <h2 id="deal-products">Produk yang akan dikirim</h2>
+      <KolDealProductsList products={products} />
+    </section>
+  );
 
   if (submitted || state?.done) {
     return (
-      <div className="panel" role="status">
-        <h2>Data dan invoice terkirim</h2>
-        <p style={{ margin: 0 }}>Tim brand sudah menerima data pengiriman dan invoice kamu.</p>
+      <div className="panel stack">
+        <div role="status">
+          <h2>Data dan invoice terkirim</h2>
+          <p style={{ margin: 0 }}>Tim brand sudah menerima data pengiriman dan invoice kamu.</p>
+        </div>
+        {productSummary}
       </div>
     );
   }
 
   return (
     <form {...form} className="panel stack">
+      <input type="hidden" name="products_revision" value={kolDealProductsRevision(products)} />
+      {productSummary}
       <section aria-labelledby="deal-contact" className="stack">
         <h2 id="deal-contact" style={{ marginBottom: 0 }}>Kontak penerima</h2>
         <div>

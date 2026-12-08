@@ -18,7 +18,7 @@ export default async function KolDealPage({ params }) {
   if (!isKolDealToken(token)) notFound();
 
   const deal = await db.get(
-    `SELECT c.campaign, b.name AS brand_name, b.logo, b.color, b.style, b.workspace_id,
+    `SELECT c.campaign, c.deal_products, b.name AS brand_name, b.logo, b.color, b.style, b.workspace_id,
             s.collaboration_id IS NOT NULL AS submitted
      FROM kol_collaborations c JOIN kols k ON k.id=c.kol_id JOIN brands b ON b.id=k.brand_id
      LEFT JOIN kol_deal_submissions s ON s.collaboration_id=c.id
@@ -35,7 +35,7 @@ export default async function KolDealPage({ params }) {
     >
       <h1>Data pengiriman dan invoice</h1>
       <p style={{ overflowWrap: 'anywhere' }}>{deal.campaign}</p>
-      <KolDealForm token={token} submitted={deal.submitted} />
+      <KolDealForm token={token} submitted={deal.submitted} initialProducts={deal.deal_products} />
     </PublicShell>
   );
 }

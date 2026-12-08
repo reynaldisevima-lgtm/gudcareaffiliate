@@ -1,14 +1,6 @@
 'use client';
 import { useEffect, useState } from 'react';
-
-// 08xx / +62xx / 62xx -> 62xx untuk wa.me; null jika bukan nomor HP.
-function waNumber(text) {
-  const d = String(text || '').replace(/\D/g, '');
-  if (d.length < 9 || d.length > 15) return null;
-  if (d.startsWith('0')) return '62' + d.slice(1);
-  if (d.startsWith('8')) return '62' + d;
-  return d.startsWith('62') ? d : null;
-}
+import { waNumber } from '@/lib/format';
 
 export default function TrackLink({ token, name, phone, brandName }) {
   const path = `/lacak/${token}`;

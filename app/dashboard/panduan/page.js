@@ -198,7 +198,7 @@ export default async function GuidePage() {
           <li>Isi nama KOL, rate card, SOW, dan platform. Nomor WhatsApp bisa ditambahkan jika sudah ada.</li>
           <li>Pilih progress dan isi keterangan jika memilih <B>Tidak deal</B>. Klik <B>Simpan KOL</B> untuk mencatat penawaran awal.</li>
           <li>Untuk pendataan tanpa login, bagikan <B>Link input tim</B> khusus brand. Tim bisa klik <B>Tambah entri KOL</B> untuk mengisi hingga 20 KOL, lalu klik <B>Kirim semua data</B> agar semua masuk ke daftar KOL.</li>
-          <li>Buka profil KOL untuk mengubah progress atau melengkapi data. Setelah Deal, buat link pengisian alamat dan invoice dari catatan kerja sama.</li>
+          <li>Buka profil KOL untuk mengubah progress atau melengkapi data. Setelah Deal, klik <B>Atur produk dan link KOL</B> pada catatan kerja sama. Isi jumlah setiap produk, buat link, lalu salin atau bagikan lewat WhatsApp. Formulir langsung menampilkan produk yang dipilih. KOL mengisi kontak dan alamat serta mengunggah invoice.</li>
         </ol>
         <h3>Keamanan NPWP & rekening</h3>
         <ul>

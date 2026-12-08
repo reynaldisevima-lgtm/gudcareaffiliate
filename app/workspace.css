@@ -131,6 +131,15 @@
 .kol-batch-entry legend { padding: 0 6px; font-weight: 700; }
 .kol-batch-entry h2 { font-size: 15px; }
 .kol-batch-remove { justify-content: flex-end; margin-bottom: 10px; }
+.kol-deal-product-fields { padding: 0; margin: 0; min-width: 0; border: 0; max-width: 600px; }
+.kol-deal-product-fields legend { padding: 0; margin-bottom: 8px; font-size: 15px; font-weight: 700; }
+.kol-deal-product-fields p { margin: 0; }
+.kol-deal-product-field { display: grid; grid-template-columns: minmax(0, 1fr) 90px; align-items: center; gap: 12px; }
+.kol-deal-product-field label { margin-bottom: 0; overflow-wrap: anywhere; }
+.kol-deal-products { list-style: none; margin: 0; padding: 0; }
+.kol-deal-products li { display: flex; justify-content: space-between; gap: 16px; padding: 9px 0; border-bottom: 1px solid var(--pub-line, var(--line)); }
+.kol-deal-products li:last-child { border-bottom: 0; }
+.kol-deal-products strong { white-space: nowrap; }
 .pub .kol-batch :is(button, .btn):not(.primary) { color: var(--pub-ink); border-color: var(--pub-line); background: var(--pub-card); }
 .workspace-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
 .workspace-grid .panel { margin: 0; min-width: 0; }
