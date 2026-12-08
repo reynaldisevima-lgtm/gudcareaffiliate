@@ -22,10 +22,14 @@ function DealDetails({ kol, collaboration, deal }) {
   const canEditProducts = agreed && (!submitted_at || !deal_products.length);
   const productLines = deal_products.map(({ name, quantity }) => `• ${name} × ${quantity} pcs`);
   const message = [
-    `Halo ${kol.name}, ini formulir dari ${kol.brand_name} untuk kerja sama ${campaign}.`,
+    `Halo Kak ${kol.name}! Kami dari tim ${kol.brand_name}. Terima kasih sudah sepakat untuk kerja sama ${campaign}.`,
     ...(productLines.length ? ['', 'Produk yang akan kami kirim', ...productLines] : []),
     '',
-    'Mohon isi kontak dan alamat pengiriman serta unggah invoice lewat link ini.',
+    'Untuk proses pengiriman, mohon isi nama penerima, nomor WhatsApp, dan alamat lengkap, lalu unggah invoice. Kakak bisa langsung isi tanpa login.',
+    '',
+    'Kalau ada pertanyaan, boleh balas chat ini ya. Terima kasih, Kak!',
+    '',
+    'Link formulir',
   ].join('\n');
 
   return (
