@@ -65,14 +65,13 @@ export default async function KolReportPage({ searchParams }) {
       <FormWorkspace sidebar={<SurfaceCard><h2>Distribusi progress</h2><BarList rows={Object.values(statuses)} total={rows.length} /></SurfaceCard>}>
         <SurfaceCard>
           <h2>Tren pendataan KOL</h2>
-          {rows.length ? <>
-            <ul className="kol-trend-legend" aria-label="Sumber pendataan">
-              {Object.values(KOL_REPORT_SOURCES).map(({ label, color }) => (
-                <li key={label}><span aria-hidden="true" style={{ backgroundColor: color }} />{label}</li>
-              ))}
-            </ul>
-            <TrendChart key={period.from} buckets={buckets} subject="KOL" split={sourceSplit} />
-          </> : <p className="muted">Belum ada KOL yang dicatat pada periode ini.</p>}
+          {!rows.length && <p className="muted">Belum ada KOL yang dicatat pada periode ini.</p>}
+          <ul className="kol-trend-legend" aria-label="Sumber pendataan">
+            {Object.values(KOL_REPORT_SOURCES).map(({ label, color }) => (
+              <li key={label}><span aria-hidden="true" style={{ backgroundColor: color }} />{label}</li>
+            ))}
+          </ul>
+          <TrendChart key={period.from} buckets={buckets} subject="KOL" split={sourceSplit} />
         </SurfaceCard>
       </FormWorkspace>
 
