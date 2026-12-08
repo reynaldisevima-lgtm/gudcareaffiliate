@@ -29,7 +29,12 @@ export default async function KolDetailPage({ params }) {
   const shippingReady = hasKolShippingDetails(k);
   const [shipments, collaborations] = await Promise.all([
     db.all('SELECT id, status, items, courier, tracking_no, updated_at FROM shipments WHERE kol_id=? ORDER BY id DESC', k.id),
-    db.all('SELECT id, campaign, status, rate_card_amount, rate_card_url, agreed_amount, follow_up_on::text FROM kol_collaborations WHERE kol_id=? ORDER BY id DESC', k.id),
+    db.all(
+      `SELECT c.id, c.campaign, c.status, c.rate_card_amount, c.rate_card_url, c.agreed_amount, c.follow_up_on::text,
+              EXISTS (SELECT 1 FROM kol_deal_submissions d WHERE d.collaboration_id=c.id) AS received_details
+       FROM kol_collaborations c WHERE c.kol_id=? ORDER BY c.id DESC`,
+      k.id
+    ),
   ]);
   // Data sensitif tidak dikirim ke browser; hanya versi tersamar.
   const formKol = { ...k, npwp: '', bank_account: '' };
@@ -52,6 +57,7 @@ export default async function KolDetailPage({ params }) {
           <dl className="answers-dl">
             <div><dt>No. HP / WhatsApp</dt><dd>{k.phone || '-'}</dd></div>
             <div><dt>Email</dt><dd>{k.email || '-'}</dd></div>
+            {k.address.recipient && <div><dt>Nama penerima paket</dt><dd>{k.address.recipient}</dd></div>}
             <div><dt>Alamat pengiriman</dt><dd>{formatAddress(k.address) || '-'}</dd></div>
           </dl>
           <h3 className="sub">Sosial media</h3>

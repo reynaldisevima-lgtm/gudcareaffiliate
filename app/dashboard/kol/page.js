@@ -41,6 +41,7 @@ export default async function KolListPage({ searchParams }) {
   return (
     <>
       <PageHeader title="KOL" subtitle="Kelola prospek, kerja sama, dan pengiriman ke KOL.">
+        <Link className="btn" href="/dashboard/kol/penawaran">Data harga KOL</Link>
         <Link className="btn primary" href="/dashboard/kol/baru">Tambah KOL</Link>
         <Link className="btn" href="/dashboard/kol/baru?prospek=1">Tambah prospek</Link>
       </PageHeader>

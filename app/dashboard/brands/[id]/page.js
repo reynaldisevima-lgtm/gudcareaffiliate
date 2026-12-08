@@ -50,7 +50,7 @@ export default async function BrandDetailPage({ params }) {
         <p className="muted">Logo, warna, dan tampilan berlaku untuk semua form milik {b.name}.</p>
         <ActionForm action={updateBrand}>
           <input type="hidden" name="id" value={b.id} />
-          <BrandFields app={app} brand={b} style={parseStyle(b.style)} />
+          <BrandFields app={app} brand={{ id: b.id, name: b.name, color: b.color, logo: b.logo, cover: b.cover, phone: b.phone }} style={parseStyle(b.style)} />
         </ActionForm>
       </section>
 

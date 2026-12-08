@@ -1,0 +1,160 @@
+.controls {
+  --rate-field: #79879c;
+  --rate-focus: #3655a8;
+  --rate-error: #a63727;
+}
+
+:global(.pub.bg-dark) .controls {
+  --rate-field: #7c8ca8;
+  --rate-focus: #a9bfff;
+  --rate-error: #ff9d89;
+}
+
+.controls :is(input:not([type='hidden']), textarea, select):not(:global(.hp)) {
+  min-height: 44px;
+  border-color: var(--rate-field);
+}
+
+.controls :is(button, a:global(.btn)),
+.headerLink:global(.btn) {
+  min-height: 44px;
+  justify-content: center;
+}
+
+.controls :is(input, textarea, select, button, a):focus-visible,
+.headerLink:focus-visible {
+  outline: 2px solid var(--rate-focus, #3655a8);
+  outline-offset: 2px;
+}
+
+.headerLink:global(.btn) {
+  color: #3655a8;
+  border-color: #3655a8;
+}
+
+.headerLink:global(.btn.primary) {
+  color: #fff;
+  background: #3655a8;
+}
+
+.headerLink:global(.btn.primary):hover {
+  background: var(--ink);
+}
+
+.controls .error {
+  color: var(--rate-error);
+}
+
+.success {
+  color: #08704f;
+}
+
+.formGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.wide {
+  grid-column: 1 / -1;
+}
+
+.hint {
+  margin: 4px 0 0;
+}
+
+.filters {
+  display: flex;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.filters > div {
+  flex: 1 1 145px;
+  min-width: 0;
+}
+
+.filters .search {
+  flex-basis: 240px;
+}
+
+.share {
+  overflow-wrap: anywhere;
+}
+
+.share h2 {
+  margin-bottom: 8px;
+}
+
+.share input {
+  min-width: 0;
+}
+
+.results {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.results li {
+  padding: 16px 0;
+  border-top: 1px solid var(--line);
+}
+
+.results li:last-child {
+  padding-bottom: 0;
+}
+
+.resultHead {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  margin-bottom: 12px;
+}
+
+.resultHead h3 {
+  margin: 0;
+  font-size: 16px;
+}
+
+.resultHead p {
+  margin: 4px 0 0;
+}
+
+.resultHead h3,
+.resultHead p {
+  overflow-wrap: anywhere;
+}
+
+.price {
+  font-size: 18px;
+  font-variant-numeric: tabular-nums;
+}
+
+.details {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
+  gap: 12px 16px;
+}
+
+.pagination {
+  justify-content: space-between;
+  margin-top: 20px;
+}
+
+@media (max-width: 520px) {
+  .formGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .filters .search {
+    flex-basis: 100%;
+  }
+
+  .controls :is(input:not([type='hidden']), textarea, select) {
+    font-size: 16px;
+  }
+}

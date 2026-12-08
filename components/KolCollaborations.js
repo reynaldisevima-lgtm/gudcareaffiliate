@@ -21,7 +21,13 @@ export default function KolCollaborations({ kolId, collaborations }) {
             <li key={row.id}>
               <h3><Link href={`${base}/${row.id}`}>{row.campaign}</Link></h3>
               <dl className="answers-dl kol-collaboration-fields">
-                <div><dt>Status</dt><dd>{COLLABORATION_STATUSES[row.status]}</dd></div>
+                <div>
+                  <dt>Status</dt>
+                  <dd>{COLLABORATION_STATUSES[row.status]}</dd>
+                  {(row.status === 'agreed' || row.received_details) && (
+                    <dd><Link href={`${base}/${row.id}#pengisian-kol`}>{row.received_details ? 'Lihat data dan invoice' : 'Link pengisian KOL'}</Link></dd>
+                  )}
+                </div>
                 <div>
                   <dt>Rate card</dt>
                   <dd>

@@ -38,6 +38,10 @@ export default function KolForm({ kol, brands, hasNpwp, hasAccount, prospect = f
 
       <h3 className="sub">Alamat pengiriman{contactOptional ? ' (opsional)' : ''}</h3>
       <div className="address-fields">
+        <div className="span-2">
+          <label className="sub-label" htmlFor="addr_recipient">Nama penerima paket (opsional)</label>
+          <input id="addr_recipient" name="addr_recipient" type="text" maxLength={100} defaultValue={a.recipient} placeholder="Nama KOL dipakai jika kosong" />
+        </div>
         <div>
           <label className="sub-label" htmlFor="addr_province">Provinsi</label>
           <select id="addr_province" name="addr_province" required={!contactOptional} defaultValue={a.province || ''}>

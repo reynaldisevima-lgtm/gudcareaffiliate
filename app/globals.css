@@ -220,7 +220,7 @@ td a { font-weight: 600; }
 .pub .panel { background: var(--pub-card); border-radius: var(--pub-radius); }
 .pub.bg-dark .panel { box-shadow: none; border: 1px solid var(--pub-line); }
 .pub .muted { color: var(--pub-muted); }
-.pub input[type=text], .pub input[type=email], .pub textarea, .pub select {
+.pub input[type=text], .pub input[type=email], .pub input[type=url], .pub textarea, .pub select {
   background: var(--pub-card); color: var(--pub-ink); border-color: var(--pub-line); border-radius: var(--pub-ctl);
 }
 .pub input[type=file] { color: var(--pub-muted); }

@@ -519,7 +519,7 @@ export async function saveKolCollaboration(_prev, fd) {
   const result = readCollaborationForm(fd);
   if (result.error) return { error: result.error };
   const { campaign, status, rate_card_amount, rate_card_url, offer_amount, agreed_amount, sow, notes, follow_up_on } = result.value;
-  const values = [campaign, status, rate_card_amount, rate_card_url, offer_amount, agreed_amount, sow, notes, follow_up_on];
+  const values = [campaign, status, rate_card_amount?.toString() ?? null, rate_card_url, offer_amount?.toString() ?? null, agreed_amount?.toString() ?? null, sow, notes, follow_up_on];
   const id = fd.get('collaboration_id');
 
   const saved = await db.tx(async (t) => {
@@ -527,9 +527,10 @@ export async function saveKolCollaboration(_prev, fd) {
     if (!active) return null;
     if (id) {
       return t.get(
-        `UPDATE kol_collaborations SET campaign=?, status=?, rate_card_amount=?, rate_card_url=?, offer_amount=?, agreed_amount=?, sow=?, notes=?, follow_up_on=?
+        `UPDATE kol_collaborations SET campaign=?, status=?, rate_card_amount=?, rate_card_url=?, offer_amount=?, agreed_amount=?, sow=?, notes=?, follow_up_on=?,
+           deal_token=CASE WHEN ?='agreed' THEN deal_token ELSE NULL END
          WHERE kol_id=? AND id=? RETURNING id`,
-        ...values, kol.id, Number(id)
+        ...values, status, kol.id, Number(id)
       );
     }
     return t.get(
