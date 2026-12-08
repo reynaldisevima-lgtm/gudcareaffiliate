@@ -1,12 +1,11 @@
 'use server';
 
-import { randomBytes } from 'node:crypto';
+import { randomBytes, randomUUID } from 'node:crypto';
 import { revalidatePath } from 'next/cache';
 import { brandScope, requireKol } from '@/lib/auth';
 import { audit } from '@/lib/audit';
 import { db } from '@/lib/db';
-import { COLLABORATION_STATUSES, readKolProspectForm } from '@/lib/kol-collaboration';
-import { insertKolProspect, isKolIntakeToken, KOL_INTAKE_SETTINGS_PATH } from '@/lib/kol-intake';
+import { insertKolProspect, isKolIntakeToken, KOL_INTAKE_SETTINGS_PATH, readKolIntakeBatch } from '@/lib/kol-intake';
 
 export async function manageKolIntakeLink(brandId, currentToken, _previous, fd) {
   const user = await requireKol();
@@ -37,24 +36,33 @@ export async function submitKolIntake(token, requestId, _previous, fd) {
   const invalidLink = { error: 'Link input sudah tidak aktif. Minta link terbaru kepada pengelola Gudcare.' };
   if (!isKolIntakeToken(token) || typeof requestId !== 'string' || !/^[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}$/.test(requestId)) return invalidLink;
   if (fd.get('website')) return { done: true };
-  const result = readKolProspectForm(fd);
+  const result = readKolIntakeBatch(fd);
   if (result.error) return result;
+  const { values } = result;
 
   const saved = await db.tx(async (t) => {
     const brand = await t.get('SELECT id, workspace_id FROM brands WHERE kol_intake_token=? FOR SHARE', token);
     if (!brand) return null;
-    const kol = await insertKolProspect(t, brand.id, result.value, requestId);
-    return { brand, kol };
+    const first = await insertKolProspect(t, brand.id, values[0], requestId, values.length);
+    if (!first) {
+      const prior = await t.get('SELECT kol_intake_batch_size FROM kols WHERE kol_intake_request_id=? AND brand_id=?', requestId, brand.id);
+      return prior ? { count: prior.kol_intake_batch_size ?? 1 } : null;
+    }
+    for (const value of values.slice(1)) {
+      const row = await insertKolProspect(t, brand.id, value, randomUUID());
+      if (!row) throw new Error('Gagal menyimpan entri KOL dalam batch.');
+    }
+    return { brand, first, count: values.length };
   });
   if (!saved) return invalidLink;
 
-  if (saved.kol) {
-    const { name, status } = result.value;
+  if (saved.first) {
     await audit(null, {
-      action: 'kol.intake_submit', summary: `Mencatat KOL ${name} melalui link tim (${COLLABORATION_STATUSES[status]})`,
-      target: { type: 'kol', id: saved.kol.id }, brandId: saved.brand.id, workspaceId: saved.brand.workspace_id,
+      action: 'kol.intake_submit', summary: `Mencatat ${saved.count} KOL melalui link tim`,
+      target: saved.count === 1 ? { type: 'kol', id: saved.first.id } : { type: 'brand', id: saved.brand.id },
+      brandId: saved.brand.id, workspaceId: saved.brand.workspace_id,
     });
     revalidatePath('/dashboard', 'layout');
   }
-  return { done: true };
+  return { done: true, count: saved.count };
 }

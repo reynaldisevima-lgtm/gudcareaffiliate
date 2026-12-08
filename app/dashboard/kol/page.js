@@ -5,6 +5,7 @@ import { parseKol } from '@/lib/kol';
 import { COLLABORATION_STATUSES } from '@/lib/kol-collaboration';
 import { parseKolRateAmount } from '@/lib/kol-rates';
 import { KOL_INTAKE_SETTINGS_PATH } from '@/lib/kol-intake';
+import { KOL_REPORT_PATH } from '@/lib/kol-report';
 import { fmtNum } from '@/lib/format';
 import PageHeader from '@/components/PageHeader';
 import { DataTableToolbar, SearchField, StatusBadge, SurfaceCard } from '@/components/WorkspaceUI';
@@ -47,6 +48,7 @@ export default async function KolListPage({ searchParams }) {
   return (
     <>
       <PageHeader title="KOL" subtitle="Kelola prospek, kerja sama, dan pengiriman ke KOL.">
+        <Link className="btn" href={`${KOL_REPORT_PATH}${brand ? `?brand=${brand.id}` : ''}`}>Laporan KOL</Link>
         <Link className="btn" href={`${KOL_INTAKE_SETTINGS_PATH}${brand ? `?brand=${brand.id}` : ''}`}>Link input tim</Link>
         <Link className="btn" href="/dashboard/kol/penawaran">Data harga KOL</Link>
         <Link className="btn primary" href={`/dashboard/kol/baru${brand ? `?brand=${brand.id}` : ''}`}>Tambah KOL</Link>

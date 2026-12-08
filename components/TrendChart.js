@@ -12,7 +12,7 @@ const fmtDate = (iso) =>
   new Date(iso + 'T00:00:00Z').toLocaleDateString('id-ID', { day: 'numeric', month: 'short', timeZone: 'UTC' });
 
 // Kolom jumlah jawaban per hari/minggu, dengan tooltip saat hover atau fokus (panah kiri/kanan).
-export default function TrendChart({ buckets, weekly }) {
+export default function TrendChart({ buckets, weekly, subject = 'jawaban' }) {
   const [active, setActive] = useState(null);
   const max = Math.max(0, ...buckets.map((b) => b.count));
   const step = niceStep(max);
@@ -34,7 +34,7 @@ export default function TrendChart({ buckets, weekly }) {
       <div
         className="trend-plot"
         tabIndex={0}
-        aria-label={`Grafik jawaban per ${weekly ? 'minggu' : 'hari'}. Gunakan panah kiri dan kanan untuk membaca nilai.`}
+        aria-label={`Grafik ${subject} per ${weekly ? 'minggu' : 'hari'}. Gunakan panah kiri dan kanan untuk membaca nilai.`}
         onKeyDown={onKey}
         onFocus={() => setActive((a) => a ?? n - 1)}
         onBlur={() => setActive(null)}
@@ -58,7 +58,7 @@ export default function TrendChart({ buckets, weekly }) {
             role="status"
             style={{ left: `${((active + 0.5) / n) * 100}%`, transform: `translateX(${active < n / 2 ? '-10%' : '-90%'})` }}
           >
-            <strong>{buckets[active].count} jawaban</strong>
+            <strong>{buckets[active].count} {subject}</strong>
             <span>{label(buckets[active])}</span>
           </div>
         )}

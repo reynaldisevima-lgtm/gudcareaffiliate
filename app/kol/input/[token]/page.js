@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { notFound } from 'next/navigation';
 import { submitKolIntake } from '@/app/kol-intake-actions';
-import KolProspectForm from '@/components/KolProspectForm';
+import KolIntakeBatchForm from '@/components/KolIntakeBatchForm';
 import PublicShell from '@/components/PublicShell';
 import { parseStyle } from '@/lib/brandStyle';
 import { db } from '@/lib/db';
@@ -20,9 +20,9 @@ export default async function KolIntakePage({ params }) {
   return (
     <PublicShell app={publicApp(await getSettings(brand.workspace_id))} brand={brand} style={parseStyle(brand.style)}>
       <h1>Input data KOL</h1>
-      <p>Catat penawaran dan progress KOL untuk {brand.name}.</p>
+      <p>Catat satu atau beberapa KOL untuk {brand.name}, lalu kirim sekaligus.</p>
       <div className="panel">
-        <KolProspectForm action={submitKolIntake.bind(null, token, randomUUID())} publicPath={kolIntakePath(token)} />
+        <KolIntakeBatchForm action={submitKolIntake.bind(null, token, randomUUID())} publicPath={kolIntakePath(token)} />
       </div>
     </PublicShell>
   );

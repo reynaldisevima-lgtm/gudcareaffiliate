@@ -124,6 +124,11 @@
 .pub .currency-input > span { color: var(--pub-muted); border-color: var(--pub-line); }
 .pub .currency-input input { min-width: 0; border: 0; }
 .pub .form-footer { background: transparent; border-color: var(--pub-line); }
+.kol-batch-entry { min-width: 0; margin-inline: 0; padding: 14px; border: 1px solid var(--pub-line); border-radius: var(--pub-radius); }
+.kol-batch-entry legend { padding: 0 6px; font-weight: 700; }
+.kol-batch-entry h2 { font-size: 15px; }
+.kol-batch-remove { justify-content: flex-end; margin-bottom: 10px; }
+.pub .kol-batch :is(button, .btn):not(.primary) { color: var(--pub-ink); border-color: var(--pub-line); background: var(--pub-card); }
 .workspace-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
 .workspace-grid .panel { margin: 0; min-width: 0; }
 .workspace-metrics { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }

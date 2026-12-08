@@ -197,7 +197,7 @@ export default async function GuidePage() {
           <li>Klik <B>Tambah KOL</B>. Admin memilih brand; tim brand otomatis memakai brand-nya sendiri.</li>
           <li>Isi nama KOL, rate card, SOW, dan platform. Nomor WhatsApp bisa ditambahkan jika sudah ada.</li>
           <li>Pilih progress dan isi keterangan jika memilih <B>Tidak deal</B>. Klik <B>Simpan KOL</B> untuk mencatat penawaran awal.</li>
-          <li>Untuk pendataan tanpa login, buka <B>Link input tim</B> dan bagikan link khusus brand kepada spesialis KOL. Isian langsung masuk ke daftar KOL.</li>
+          <li>Untuk pendataan tanpa login, bagikan <B>Link input tim</B> khusus brand. Tim bisa klik <B>Tambah entri KOL</B> untuk mengisi hingga 20 KOL, lalu klik <B>Kirim semua data</B> agar semua masuk ke daftar KOL.</li>
           <li>Buka profil KOL untuk mengubah progress atau melengkapi data. Setelah Deal, buat link pengisian alamat dan invoice dari catatan kerja sama.</li>
         </ol>
         <h3>Keamanan NPWP & rekening</h3>
@@ -206,6 +206,9 @@ export default async function GuidePage() {
           <li>Hanya admin dan tim brand KOL tersebut (dengan akses KOL) yang bisa membuka data ini.</li>
           <li>Saat mengubah data, kosongkan kolom NPWP atau no. rekening bila tidak ingin menggantinya.</li>
         </ul>
+        <h3>Melihat dan mengunduh laporan KOL</h3>
+        <p>Buka <B>Laporan KOL</B> dari menu KOL. Pilih periode mingguan atau bulanan dan tanggal acuan. Laporan menghitung KOL berdasarkan tanggal pencatatan (WIB) serta menampilkan progress terbaru. Klik <B>Unduh Excel</B> untuk mengambil ringkasan dan seluruh rincian sesuai filter.</p>
+
         <h3>Mengirim barang ke KOL</h3>
         <ol>
           <li>Di detail KOL, isi barang di bagian <B>Pengiriman ke KOL ini</B> lalu klik <B>Buat pengiriman</B>. Satu KOL bisa dikirimi berkali-kali, mis. per campaign.</li>
