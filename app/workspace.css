@@ -87,6 +87,9 @@
 .workspace-shell .kpis .panel, .workspace-shell .q-grid .panel { margin-bottom: 0; }
 .dashboard-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin-bottom: 20px; }
 .dashboard-kpis .panel { margin: 0; }
+.kol-trend-legend { display: flex; flex-wrap: wrap; gap: 8px 16px; margin: 0; padding: 0; list-style: none; color: var(--muted); font-size: 13px; }
+.kol-trend-legend li { display: flex; align-items: center; gap: 6px; }
+.kol-trend-legend li span { width: 9px; height: 9px; border-radius: 2px; }
 .metric-top { display: flex; align-items: center; gap: 9px; font-weight: 600; }
 .metric-icon { display: inline-grid; place-items: center; width: 32px; height: 32px; flex: none; color: var(--primary-text); background: var(--primary-light); border-radius: 8px; }
 .workspace-shell .stat-value { margin: 10px 0 1px; font-size: 30px; letter-spacing: -.045em; line-height: 1.2; }

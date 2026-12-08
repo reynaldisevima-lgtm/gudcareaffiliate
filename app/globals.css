@@ -295,6 +295,9 @@ td.num, th.num { font-variant-numeric: tabular-nums; }
 .trend-slot.on { background: var(--primary-light); }
 .trend-col { width: 100%; max-width: 24px; min-height: 2px; background: var(--primary-chart); border-radius: 4px 4px 0 0; }
 .trend-slot.on .trend-col { background: var(--primary-hover); }
+.trend-slot .trend-col-split { background: var(--trend-base); overflow: hidden; }
+.trend-slot.on .trend-col-split { background: var(--trend-base); }
+.trend-col-split > div { background: var(--trend-accent); }
 .trend-tip {
   position: absolute; top: -8px; pointer-events: none; z-index: 2; white-space: nowrap;
   display: flex; flex-direction: column; padding: 6px 10px; border-radius: var(--radius);

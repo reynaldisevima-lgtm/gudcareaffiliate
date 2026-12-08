@@ -207,7 +207,7 @@ export default async function GuidePage() {
           <li>Saat mengubah data, kosongkan kolom NPWP atau no. rekening bila tidak ingin menggantinya.</li>
         </ul>
         <h3>Melihat dan mengunduh laporan KOL</h3>
-        <p>Buka <B>Laporan KOL</B> dari menu KOL. Pilih periode mingguan atau bulanan dan tanggal acuan. Laporan menghitung KOL berdasarkan tanggal pencatatan (WIB) serta menampilkan progress terbaru. Klik <B>Unduh Excel</B> untuk mengambil ringkasan dan seluruh rincian sesuai filter.</p>
+        <p>Buka <B>Laporan KOL</B> dari menu KOL. Pilih periode mingguan atau bulanan dan tanggal acuan. Grafik menampilkan pendataan harian dari dashboard dan link tim, serta distribusi progress terbaru. Klik <B>Unduh PDF</B> untuk mengambil ringkasan, grafik, dan seluruh rincian sesuai filter.</p>
 
         <h3>Mengirim barang ke KOL</h3>
         <ol>

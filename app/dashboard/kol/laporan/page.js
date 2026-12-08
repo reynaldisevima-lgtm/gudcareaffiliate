@@ -6,7 +6,7 @@ import TrendChart from '@/components/TrendChart';
 import { DataTableToolbar, FormWorkspace, StatusBadge, SurfaceCard } from '@/components/WorkspaceUI';
 import { requireKol } from '@/lib/auth';
 import { fmtNum } from '@/lib/format';
-import { KOL_REPORT_EXPORT, KOL_REPORT_PATH, readKolReport } from '@/lib/kol-report';
+import { KOL_REPORT_EXPORT, KOL_REPORT_SOURCES, kolReportMetrics, readKolReport } from '@/lib/kol-report';
 import { formatKolReportTime } from '@/lib/kol-report-period';
 
 export const dynamic = 'force-dynamic';
@@ -14,25 +14,25 @@ export const metadata = { title: 'Laporan KOL' };
 
 const PAGE_SIZE = 30;
 const statusTones = { contacted: 'blue', negotiating: 'amber', agreed: 'green', declined: 'rose' };
+const sourceSplit = { key: 'byLink', base: KOL_REPORT_SOURCES.dashboard, accent: KOL_REPORT_SOURCES.link };
 
 export default async function KolReportPage({ searchParams }) {
   const user = await requireKol();
   const sp = await searchParams;
   const report = await readKolReport(user, sp);
   if (!report) notFound();
-  const { rows, period, brands, selected, brandName, byLink, statuses, buckets } = report;
+  const { rows, period, brands, selected, brandName, statuses, buckets } = report;
   const pageCount = Math.max(1, Math.ceil(rows.length / PAGE_SIZE));
   const requestedPage = Number(sp.page);
   const page = Number.isSafeInteger(requestedPage) ? Math.max(1, Math.min(pageCount, requestedPage)) : 1;
   const start = (page - 1) * PAGE_SIZE;
   const params = (extra = {}) => new URLSearchParams({ period: period.kind, date: period.anchor, ...(selected ? { brand: selected.id } : {}), ...extra });
-  const metrics = [['KOL dicatat', rows.length], ['Dari link tim', byLink], ['Deal', statuses.agreed.count], ['Tidak deal', statuses.declined.count]];
 
   return (
     <>
       <PageHeader title="Laporan KOL" metadata={brandName} subtitle="Pantau KOL yang dicatat per minggu atau bulan dan progress terakhirnya.">
         <Link className="btn" href="/dashboard/kol">Kembali ke KOL</Link>
-        <a className="btn primary" href={`${KOL_REPORT_EXPORT}?${params()}`}>Unduh Excel</a>
+        <a className="btn primary" href={`${KOL_REPORT_EXPORT}?${params()}`}>Unduh PDF</a>
       </PageHeader>
 
       <SurfaceCard className="table-card">
@@ -57,15 +57,22 @@ export default async function KolReportPage({ searchParams }) {
       </SurfaceCard>
 
       <div className="dashboard-kpis">
-        {metrics.map(([label, value]) => <SurfaceCard className="stat" key={label}>
+        {kolReportMetrics(report).map(([label, value]) => <SurfaceCard className="stat" key={label}>
           <p className="stat-label">{label}</p><p className="stat-value">{fmtNum(value)}</p>
         </SurfaceCard>)}
       </div>
 
-      <FormWorkspace sidebar={<SurfaceCard><h2>Progress terkini</h2><BarList rows={Object.values(statuses)} total={rows.length} /></SurfaceCard>}>
+      <FormWorkspace sidebar={<SurfaceCard><h2>Distribusi progress</h2><BarList rows={Object.values(statuses)} total={rows.length} /></SurfaceCard>}>
         <SurfaceCard>
-          <h2>Pendataan per hari</h2>
-          {rows.length ? <TrendChart buckets={buckets} subject="KOL" /> : <p className="muted">Belum ada KOL yang dicatat pada periode ini.</p>}
+          <h2>Tren pendataan KOL</h2>
+          {rows.length ? <>
+            <ul className="kol-trend-legend" aria-label="Sumber pendataan">
+              {Object.values(KOL_REPORT_SOURCES).map(({ label, color }) => (
+                <li key={label}><span aria-hidden="true" style={{ backgroundColor: color }} />{label}</li>
+              ))}
+            </ul>
+            <TrendChart key={period.from} buckets={buckets} subject="KOL" split={sourceSplit} />
+          </> : <p className="muted">Belum ada KOL yang dicatat pada periode ini.</p>}
         </SurfaceCard>
       </FormWorkspace>
 
