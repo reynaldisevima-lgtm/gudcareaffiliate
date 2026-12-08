@@ -127,7 +127,7 @@ p { margin: 0 0 12px; }
 .stack > * + * { margin-top: 16px; }
 
 label { display: block; font-size: 14px; font-weight: 600; margin-bottom: 6px; }
-input[type=text], input[type=email], input[type=password], input[type=url], input[type=search], textarea, select {
+input[type=text], input[type=email], input[type=password], input[type=url], input[type=search], input[type=date], textarea, select {
   width: 100%; padding: 8.5px 14px; border: 1px solid var(--field); border-radius: var(--radius);
   font: inherit; background: #fff; color: var(--ink); transition: border-color .15s, box-shadow .15s;
 }
@@ -365,6 +365,15 @@ td .mono { white-space: nowrap; }
 .answers-dl { margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 16px 24px; }
 .answers-dl dt { font-size: 13px; color: var(--muted); font-weight: 600; }
 .answers-dl dd { margin: 2px 0 0; overflow-wrap: anywhere; white-space: pre-wrap; }
+.kol-collaboration-list { list-style: none; margin: 0; padding: 0; }
+.kol-collaboration-list li { padding: 16px 0; border-top: 1px solid var(--line); }
+.kol-collaboration-list li:last-child { padding-bottom: 0; }
+.kol-collaboration-list h3 { margin: 0 0 8px; font-size: 15px; overflow-wrap: anywhere; }
+.kol-collaboration-fields { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px 16px; }
+@media (max-width: 600px) { .kol-collaboration-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.kol-collaboration .primary, .kol-prospect .primary { background: var(--primary-text); border-color: var(--primary-text); color: #fff; }
+.kol-collaboration .primary:hover, .kol-prospect .primary:hover { background: var(--ink); border-color: var(--ink); }
+.kol-collaboration .error, .kol-prospect .error { color: #a63727; }
 
 /* ---------- lacak kiriman (pengisi) ---------- */
 .track-notice { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--pub-line, var(--line)); }

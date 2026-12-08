@@ -2,12 +2,13 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { requireUser, getAccessibleKol } from '@/lib/auth';
 import { db } from '@/lib/db';
-import { parseKol, mask } from '@/lib/kol';
+import { parseKol, mask, hasKolShippingDetails } from '@/lib/kol';
 import { formatAddress } from '@/lib/address';
 import { fmtNum, fmtUtc } from '@/lib/format';
 import { deleteKol, createKolShipment } from '@/app/actions';
 import PageHeader from '@/components/PageHeader';
 import KolForm from '@/components/KolForm';
+import KolCollaborations from '@/components/KolCollaborations';
 import RevealSensitive from '@/components/RevealSensitive';
 import ConfirmButton from '@/components/ConfirmButton';
 import { StatusTag } from '@/components/ShipmentsBoard';
@@ -25,7 +26,11 @@ export default async function KolDetailPage({ params }) {
   const raw = await getAccessibleKol(user, (await params).id);
   if (!raw) notFound();
   const k = parseKol(raw);
-  const shipments = await db.all('SELECT id, status, items, courier, tracking_no, updated_at FROM shipments WHERE kol_id=? ORDER BY id DESC', k.id);
+  const shippingReady = hasKolShippingDetails(k);
+  const [shipments, collaborations] = await Promise.all([
+    db.all('SELECT id, status, items, courier, tracking_no, updated_at FROM shipments WHERE kol_id=? ORDER BY id DESC', k.id),
+    db.all('SELECT id, campaign, status, rate_card_amount, rate_card_url, agreed_amount, follow_up_on::text FROM kol_collaborations WHERE kol_id=? ORDER BY id DESC', k.id),
+  ]);
   // Data sensitif tidak dikirim ke browser; hanya versi tersamar.
   const formKol = { ...k, npwp: '', bank_account: '' };
 
@@ -39,11 +44,13 @@ export default async function KolDetailPage({ params }) {
         </form>
       </PageHeader>
 
+      <KolCollaborations kolId={k.id} collaborations={collaborations} />
+
       <div className="split">
         <section className="panel">
           <h2>Kontak & alamat</h2>
           <dl className="answers-dl">
-            <div><dt>No. HP / WhatsApp</dt><dd>{k.phone}</dd></div>
+            <div><dt>No. HP / WhatsApp</dt><dd>{k.phone || '-'}</dd></div>
             <div><dt>Email</dt><dd>{k.email || '-'}</dd></div>
             <div><dt>Alamat pengiriman</dt><dd>{formatAddress(k.address) || '-'}</dd></div>
           </dl>
@@ -66,11 +73,13 @@ export default async function KolDetailPage({ params }) {
         <div className="row between" style={{ marginBottom: 12 }}>
           <h2 style={{ margin: 0 }}>Pengiriman ke KOL ini</h2>
         </div>
-        <form action={createKolShipment} className="row" style={{ marginBottom: 16 }}>
-          <input type="hidden" name="kol_id" value={k.id} />
-          <input type="text" name="items" maxLength={500} placeholder="Barang yang akan dikirim, mis. Serum 30 ml x2" aria-label="Barang yang akan dikirim" className="grow" />
-          <button className="primary">Buat pengiriman</button>
-        </form>
+        {shippingReady ? (
+          <form action={createKolShipment} className="row" style={{ marginBottom: 16 }}>
+            <input type="hidden" name="kol_id" value={k.id} />
+            <input type="text" name="items" maxLength={500} placeholder="Barang yang akan dikirim, mis. Serum 30 ml x2" aria-label="Barang yang akan dikirim" className="grow" />
+            <button className="primary">Buat pengiriman</button>
+          </form>
+        ) : <p><a href="#ubah-data-kol">Lengkapi nomor HP dan alamat</a> untuk membuat pengiriman.</p>}
         {shipments.length === 0 ? (
           <p className="muted" style={{ margin: 0 }}>Belum ada pengiriman.</p>
         ) : (
@@ -96,9 +105,9 @@ export default async function KolDetailPage({ params }) {
         )}
       </section>
 
-      <section className="panel">
+      <section className="panel" id="ubah-data-kol">
         <h2>Ubah data KOL</h2>
-        <KolForm kol={formKol} hasNpwp={!!raw.npwp} hasAccount={!!raw.bank_account} />
+        <KolForm kol={formKol} hasNpwp={!!raw.npwp} hasAccount={!!raw.bank_account} contactOptional={!shippingReady} />
       </section>
     </>
   );

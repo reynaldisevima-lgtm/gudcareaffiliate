@@ -8,7 +8,7 @@ const emptySocial = () => ({ platform: 'Instagram', username: '', followers: '' 
 
 // Form tambah/ubah KOL. Saat mengubah, NPWP & no. rekening dibiarkan kosong = tidak diubah,
 // sehingga nilai lengkapnya tidak pernah tampil di form.
-export default function KolForm({ kol, brands, hasNpwp, hasAccount }) {
+export default function KolForm({ kol, brands, hasNpwp, hasAccount, prospect = false, contactOptional = false }) {
   const [state, action, pending] = useActionState(saveKol, null);
   const [socials, setSocials] = useState(kol?.socials?.length ? kol.socials.map((s) => ({ ...s, followers: s.followers ?? '' })) : [emptySocial()]);
   const editing = !!kol;
@@ -18,6 +18,7 @@ export default function KolForm({ kol, brands, hasNpwp, hasAccount }) {
   return (
     <form action={action} className="stack">
       {editing && <input type="hidden" name="id" value={kol.id} />}
+      {prospect && <input type="hidden" name="prospect" value="1" />}
       {brands && (
         <div>
           <label htmlFor="brand_id">Brand</label>
@@ -31,22 +32,22 @@ export default function KolForm({ kol, brands, hasNpwp, hasAccount }) {
       <h3 className="sub" style={{ marginTop: 8 }}>Identitas & kontak</h3>
       <div className="row">
         <div className="grow"><label htmlFor="name">Nama lengkap</label><input id="name" name="name" type="text" required maxLength={100} defaultValue={kol?.name} /></div>
-        <div className="grow"><label htmlFor="phone">No. HP / WhatsApp</label><input id="phone" name="phone" type="text" inputMode="tel" required maxLength={25} defaultValue={kol?.phone} /></div>
+        <div className="grow"><label htmlFor="phone">No. HP / WhatsApp{contactOptional ? ' (opsional)' : ''}</label><input id="phone" name="phone" type="text" inputMode="tel" required={!contactOptional} maxLength={25} defaultValue={kol?.phone} /></div>
         <div className="grow"><label htmlFor="email">Email (opsional)</label><input id="email" name="email" type="email" maxLength={120} defaultValue={kol?.email} /></div>
       </div>
 
-      <h3 className="sub">Alamat pengiriman</h3>
+      <h3 className="sub">Alamat pengiriman{contactOptional ? ' (opsional)' : ''}</h3>
       <div className="address-fields">
         <div>
           <label className="sub-label" htmlFor="addr_province">Provinsi</label>
-          <select id="addr_province" name="addr_province" required defaultValue={a.province || ''}>
-            <option value="" disabled>Pilih provinsi</option>
+          <select id="addr_province" name="addr_province" required={!contactOptional} defaultValue={a.province || ''}>
+            <option value="" disabled={!contactOptional}>Pilih provinsi</option>
             {PROVINCES.map((p) => <option key={p} value={p}>{p}</option>)}
           </select>
         </div>
-        <div><label className="sub-label" htmlFor="addr_city">Kota/Kabupaten</label><input id="addr_city" name="addr_city" type="text" required maxLength={100} defaultValue={a.city} /></div>
-        <div className="span-2"><label className="sub-label" htmlFor="addr_street">Alamat lengkap</label><textarea id="addr_street" name="addr_street" required maxLength={500} defaultValue={a.street} placeholder="Nama jalan, nomor rumah, RT/RW, kelurahan, kecamatan, patokan" style={{ minHeight: 72 }} /></div>
-        <div><label className="sub-label" htmlFor="addr_postal">Kode pos</label><input id="addr_postal" name="addr_postal" type="text" inputMode="numeric" pattern="[0-9]{5}" maxLength={5} required defaultValue={a.postal} placeholder="5 angka" /></div>
+        <div><label className="sub-label" htmlFor="addr_city">Kota/Kabupaten</label><input id="addr_city" name="addr_city" type="text" required={!contactOptional} maxLength={100} defaultValue={a.city} /></div>
+        <div className="span-2"><label className="sub-label" htmlFor="addr_street">Alamat lengkap</label><textarea id="addr_street" name="addr_street" required={!contactOptional} maxLength={500} defaultValue={a.street} placeholder="Nama jalan, nomor rumah, RT/RW, kelurahan, kecamatan, patokan" style={{ minHeight: 72 }} /></div>
+        <div><label className="sub-label" htmlFor="addr_postal">Kode pos</label><input id="addr_postal" name="addr_postal" type="text" inputMode="numeric" pattern="[0-9]{5}" maxLength={5} required={!contactOptional} defaultValue={a.postal} placeholder="5 angka" /></div>
       </div>
 
       <h3 className="sub">Sosial media</h3>
@@ -87,7 +88,7 @@ export default function KolForm({ kol, brands, hasNpwp, hasAccount }) {
 
       <div><label htmlFor="notes">Catatan (opsional)</label><textarea id="notes" name="notes" maxLength={1000} defaultValue={kol?.notes} style={{ minHeight: 64 }} /></div>
       <div className="row">
-        <button className="primary" disabled={pending}>{pending ? 'Menyimpan...' : editing ? 'Simpan perubahan' : 'Simpan KOL'}</button>
+        <button className="primary" disabled={pending}>{pending ? 'Menyimpan...' : editing ? 'Simpan perubahan' : prospect ? 'Simpan prospek' : 'Simpan KOL'}</button>
         {state?.ok && <span className="ok" role="status">{state.ok}</span>}
         {state?.error && <span className="error" role="alert">{state.error}</span>}
       </div>

@@ -7,7 +7,8 @@ import { redirect } from 'next/navigation';
 import { revalidatePath } from 'next/cache';
 import { db, newTrackToken } from '@/lib/db';
 import { createSession, requireUser, requireAdmin, getAccessibleForm, getAccessibleBrand, getAccessibleKol, canAffiliate, canKol, ACCESS, accessLabel } from '@/lib/auth';
-import { readKolForm, formatNpwp } from '@/lib/kol';
+import { readKolForm, formatNpwp, hasKolShippingDetails, parseKol } from '@/lib/kol';
+import { COLLABORATION_STATUSES, readCollaborationForm } from '@/lib/kol-collaboration';
 import { defaultQuestions, sanitizeQuestions, HAS_OPTIONS, MAX_FILE } from '@/lib/questions';
 import { sanitizeStyle } from '@/lib/brandStyle';
 import { isStatus, statusLabel, respondent } from '@/lib/shipping';
@@ -480,18 +481,20 @@ export async function saveKol(_prev, fd) {
   const brandId = existing ? existing.brand_id : user.role === 'admin' ? Number(fd.get('brand_id')) : user.brand_id;
   const brand = canKol(user) && (await getAccessibleBrand(user, brandId));
   if (!brand) return { error: 'Pilih brand.' };
-  const r = readKolForm(fd, { editing: !!existing });
+  const prospect = !existing && fd.get('prospect') === '1';
+  const contactOptional = existing ? !hasKolShippingDetails(parseKol(existing)) : prospect;
+  const r = readKolForm(fd, { editing: !!existing, contactOptional });
   if (r.error) return { error: r.error };
   const v = r.value;
 
   if (!existing) {
     const k = await db.get(
-      'INSERT INTO kols (brand_id,name,phone,email,address,socials,npwp,bank_name,bank_account,bank_holder,notes) VALUES (?,?,?,?,?,?,?,?,?,?,?) RETURNING id',
-      brand.id, v.name, v.phone, v.email, v.address, v.socials, v.npwp, v.bank_name, v.bank_account, v.bank_holder, v.notes
+      'INSERT INTO kols (brand_id,name,phone,email,address,socials,npwp,bank_name,bank_account,bank_holder,notes,is_prospect) VALUES (?,?,?,?,?,?,?,?,?,?,?,?) RETURNING id',
+      brand.id, v.name, v.phone, v.email, v.address, v.socials, v.npwp, v.bank_name, v.bank_account, v.bank_holder, v.notes, prospect
     );
     await audit(user, { action: 'kol.create', summary: `Menambah KOL ${v.name} untuk brand ${brand.name}`, brandId: brand.id, target: { type: 'kol', id: k.id } });
     revalidatePath('/dashboard/kol', 'layout');
-    redirect(`/dashboard/kol/${k.id}`);
+    redirect(`/dashboard/kol/${k.id}${prospect ? '#kerja-sama' : ''}`);
   }
 
   const next = { ...existing, ...v };
@@ -506,6 +509,45 @@ export async function saveKol(_prev, fd) {
   }
   revalidatePath('/dashboard/kol', 'layout');
   return { ok: changed.length ? 'Tersimpan.' : 'Tidak ada perubahan.' };
+}
+
+export async function saveKolCollaboration(_prev, fd) {
+  const user = await requireUser();
+  const kol = await getAccessibleKol(user, fd.get('kol_id'));
+  if (!kol) return { error: 'KOL tidak ditemukan.' };
+
+  const result = readCollaborationForm(fd);
+  if (result.error) return { error: result.error };
+  const { campaign, status, rate_card_amount, rate_card_url, offer_amount, agreed_amount, sow, notes, follow_up_on } = result.value;
+  const values = [campaign, status, rate_card_amount, rate_card_url, offer_amount, agreed_amount, sow, notes, follow_up_on];
+  const id = fd.get('collaboration_id');
+
+  const saved = await db.tx(async (t) => {
+    const active = await t.get('SELECT id FROM kols WHERE id=? AND deleted_at IS NULL FOR UPDATE', kol.id);
+    if (!active) return null;
+    if (id) {
+      return t.get(
+        `UPDATE kol_collaborations SET campaign=?, status=?, rate_card_amount=?, rate_card_url=?, offer_amount=?, agreed_amount=?, sow=?, notes=?, follow_up_on=?
+         WHERE kol_id=? AND id=? RETURNING id`,
+        ...values, kol.id, Number(id)
+      );
+    }
+    return t.get(
+      `INSERT INTO kol_collaborations (campaign, status, rate_card_amount, rate_card_url, offer_amount, agreed_amount, sow, notes, follow_up_on, kol_id)
+       VALUES (?,?,?,?,?,?,?,?,?,?) RETURNING id`,
+      ...values, kol.id
+    );
+  });
+  if (!saved) return { error: 'Catatan kerja sama tidak ditemukan.' };
+
+  await audit(user, {
+    action: id ? 'kol.collaboration_update' : 'kol.collaboration_create',
+    summary: `${kol.name} · ${campaign} (${COLLABORATION_STATUSES[status]})`,
+    brandId: kol.brand_id,
+    target: { type: 'kol', id: kol.id },
+  });
+  revalidatePath('/dashboard/kol', 'layout');
+  redirect(`/dashboard/kol/${kol.id}#kerja-sama`);
 }
 
 // Hapus = pindah ke sampah; admin bisa memulihkan dari Log aktivitas.
@@ -544,6 +586,7 @@ export async function createKolShipment(fd) {
   const user = await requireUser();
   const kol = await getAccessibleKol(user, fd.get('kol_id'));
   if (!kol) redirect('/dashboard/kol');
+  if (!hasKolShippingDetails(parseKol(kol))) redirect(`/dashboard/kol/${kol.id}#ubah-data-kol`);
   const items = String(fd.get('items') || '').trim().slice(0, 500);
   const sh = await db.tx(async (t) => {
     const row = await t.get("INSERT INTO shipments (kol_id,status,items,track_token) VALUES (?,'pending',?,?) RETURNING id", kol.id, items, newTrackToken());
